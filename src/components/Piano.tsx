@@ -30,16 +30,37 @@ const generatePianoKeys = () => {
   return keys;
 };
 
-// Keyboard mapping - middle octave starting from S key
+// Keyboard mapping - mimics piano layout on computer keyboard
 const keyboardMap: { [key: string]: number } = {
-  // White keys - middle octave (C4 onwards)
-  's': 39, 'd': 41, 'f': 43, 'g': 44, 'h': 46, 'j': 48, 'k': 50, 
-  'l': 52, ';': 54, "'": 56, ']': 58,
-  // Black keys - middle octave  
-  'e': 40, 'r': 42, 'y': 45, 'u': 47, 'i': 49, 'p': 53, '[': 55,
-  '=': 57, '\\': 59,
-  // Lower octave
-  'z': 27, 'x': 29, 'c': 31, 'v': 32, 'b': 34, 'n': 36, 'm': 38,
+  // White keys - home row (C4 to C5)
+  'a': 39,  // C4
+  's': 41,  // D4
+  'd': 43,  // E4
+  'f': 44,  // F4
+  'g': 46,  // G4
+  'h': 48,  // A4
+  'j': 50,  // B4
+  'k': 52,  // C5
+  'l': 54,  // D5
+  ';': 56,  // E5
+  "'": 58,  // F5
+  // Black keys - row above (positioned like piano)
+  'w': 40,  // C#4
+  'e': 42,  // D#4
+  't': 45,  // F#4
+  'y': 47,  // G#4
+  'u': 49,  // A#4
+  'o': 53,  // C#5
+  'p': 55,  // D#5
+  '[': 57,  // F#5
+  // Lower octave - bottom row
+  'z': 27,  // A2
+  'x': 29,  // B2
+  'c': 31,  // C3
+  'v': 32,  // C#3
+  'b': 34,  // D3
+  'n': 36,  // E3
+  'm': 38,  // F3
 };
 
 export const Piano = () => {
@@ -189,8 +210,9 @@ export const Piano = () => {
 
       <div className="text-center text-sm text-muted-foreground max-w-2xl">
         <p className="mb-2">🎹 <strong>Keyboard Shortcuts:</strong></p>
-        <p>Middle octave: S E D R F G Y H U J I K L P ; [ ' = \</p>
-        <p className="mt-1 text-xs">Click and drag on the piano or use your computer keyboard to play</p>
+        <p className="font-mono">Black keys: W E - T Y U - O P [</p>
+        <p className="font-mono">White keys: A S D F G H J K L ; '</p>
+        <p className="mt-1 text-xs">Keyboard layout matches piano key positions</p>
       </div>
     </div>
   );
