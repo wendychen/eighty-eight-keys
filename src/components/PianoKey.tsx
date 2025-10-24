@@ -5,11 +5,12 @@ interface PianoKeyProps {
   isBlack: boolean;
   isActive: boolean;
   keyboardKey?: string;
+  whiteKeyIndex: number;
   onPress: () => void;
   onRelease: () => void;
 }
 
-export const PianoKey = ({ note, isBlack, isActive, keyboardKey, onPress, onRelease }: PianoKeyProps) => {
+export const PianoKey = ({ note, isBlack, isActive, keyboardKey, whiteKeyIndex, onPress, onRelease }: PianoKeyProps) => {
   const pressTimeoutRef = useRef<NodeJS.Timeout>();
 
   const handleMouseDown = () => {
@@ -40,7 +41,21 @@ export const PianoKey = ({ note, isBlack, isActive, keyboardKey, onPress, onRele
     onRelease();
   };
 
+  // Calculate black key offset based on note
+  const getBlackKeyOffset = () => {
+    const noteWithoutOctave = note.slice(0, -1);
+    const offsets: { [key: string]: number } = {
+      'C#': 20,
+      'D#': 21,
+      'F#': 20,
+      'G#': 20.5,
+      'A#': 21,
+    };
+    return offsets[noteWithoutOctave] || 20;
+  };
+
   if (isBlack) {
+    const offset = getBlackKeyOffset();
     return (
       <div
         className={`
@@ -54,7 +69,7 @@ export const PianoKey = ({ note, isBlack, isActive, keyboardKey, onPress, onRele
           hover:bg-[hsl(var(--piano-black-key-pressed))]
         `}
         style={{
-          left: `${pianoKeys.findIndex(k => k.note === note.slice(0, -1) && k.octave === parseInt(note.slice(-1))) * 28 - 10}px`,
+          left: `${whiteKeyIndex * 28 + offset}px`,
         }}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
@@ -74,7 +89,7 @@ export const PianoKey = ({ note, isBlack, isActive, keyboardKey, onPress, onRele
   return (
     <div
       className={`
-        relative w-7 h-64 rounded-b-md cursor-pointer select-none
+        absolute w-7 h-64 rounded-b-md cursor-pointer select-none
         transition-all duration-100 ease-out
         ${isActive 
           ? 'bg-[hsl(var(--piano-white-key-pressed))] translate-y-1 shadow-inner' 
@@ -83,6 +98,9 @@ export const PianoKey = ({ note, isBlack, isActive, keyboardKey, onPress, onRele
         border-r border-[hsl(var(--border))]
         hover:bg-[hsl(var(--piano-white-key-pressed))]
       `}
+      style={{
+        left: `${whiteKeyIndex * 28}px`,
+      }}
       onMouseDown={handleMouseDown}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseLeave}
@@ -100,23 +118,3 @@ export const PianoKey = ({ note, isBlack, isActive, keyboardKey, onPress, onRele
     </div>
   );
 };
-
-// Helper to calculate position - this is used in the component above
-const pianoKeys = (() => {
-  const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-  const keys = [];
-  
-  keys.push({ note: "A", octave: 0 });
-  keys.push({ note: "A#", octave: 0 });
-  keys.push({ note: "B", octave: 0 });
-  
-  for (let octave = 1; octave <= 7; octave++) {
-    for (let i = 0; i < notes.length; i++) {
-      keys.push({ note: notes[i], octave });
-    }
-  }
-  
-  keys.push({ note: "C", octave: 8 });
-  
-  return keys;
-})();

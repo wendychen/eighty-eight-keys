@@ -46,6 +46,18 @@ export const Piano = () => {
   const pianoKeys = generatePianoKeys();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  // Calculate white key positions
+  const getWhiteKeyIndex = (keyIndex: number) => {
+    let whiteKeyCount = 0;
+    for (let i = 0; i <= keyIndex; i++) {
+      if (!pianoKeys[i].isBlack) {
+        if (i === keyIndex) return whiteKeyCount;
+        whiteKeyCount++;
+      }
+    }
+    return whiteKeyCount;
+  };
+
   useEffect(() => {
     // Initialize AudioContext
     audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -152,9 +164,10 @@ export const Piano = () => {
           scrollbarColor: 'hsl(var(--primary)) hsl(var(--piano-body))'
         }}
       >
-        <div className="relative flex h-64" style={{ width: `${88 * 28}px` }}>
+        <div className="relative h-64" style={{ width: `${52 * 28}px` }}>
           {pianoKeys.map((key, index) => {
             const keyboardKey = Object.entries(keyboardMap).find(([_, idx]) => idx === index)?.[0];
+            const whiteKeyIndex = getWhiteKeyIndex(index);
             return (
               <PianoKey
                 key={index}
@@ -162,6 +175,7 @@ export const Piano = () => {
                 isBlack={key.isBlack}
                 isActive={activeKeys.has(index)}
                 keyboardKey={keyboardKey}
+                whiteKeyIndex={whiteKeyIndex}
                 onPress={() => playNote(index)}
                 onRelease={() => stopNote(index)}
               />
