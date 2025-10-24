@@ -6,23 +6,26 @@ const generatePianoKeys = () => {
   const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const keys = [];
   
+  // MIDI note 21 is A0 (27.5 Hz), MIDI note 69 is A4 (440 Hz)
+  let midiNote = 21;
+  
   // Start from A0 (3 keys before C1)
-  keys.push({ note: "A", octave: 0, frequency: 27.5, isBlack: false });
-  keys.push({ note: "A#", octave: 0, frequency: 29.14, isBlack: true });
-  keys.push({ note: "B", octave: 0, frequency: 30.87, isBlack: false });
+  keys.push({ note: "A", octave: 0, frequency: 440 * Math.pow(2, (midiNote++ - 69) / 12), isBlack: false });
+  keys.push({ note: "A#", octave: 0, frequency: 440 * Math.pow(2, (midiNote++ - 69) / 12), isBlack: true });
+  keys.push({ note: "B", octave: 0, frequency: 440 * Math.pow(2, (midiNote++ - 69) / 12), isBlack: false });
   
   // Generate C1 to B7
   for (let octave = 1; octave <= 7; octave++) {
     for (let i = 0; i < notes.length; i++) {
       const note = notes[i];
       const isBlack = note.includes("#");
-      const frequency = 440 * Math.pow(2, (octave * 12 + i - 57) / 12);
+      const frequency = 440 * Math.pow(2, (midiNote++ - 69) / 12);
       keys.push({ note, octave, frequency, isBlack });
     }
   }
   
-  // Add final C8
-  keys.push({ note: "C", octave: 8, frequency: 4186.01, isBlack: false });
+  // Add final C8 (MIDI note 108)
+  keys.push({ note: "C", octave: 8, frequency: 440 * Math.pow(2, (midiNote - 69) / 12), isBlack: false });
   
   return keys;
 };
