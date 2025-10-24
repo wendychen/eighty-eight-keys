@@ -30,14 +30,14 @@ const generatePianoKeys = () => {
   return keys;
 };
 
-// Keyboard mapping - middle octave
+// Keyboard mapping - middle octave starting from S key
 const keyboardMap: { [key: string]: number } = {
-  // White keys - middle octave (C4 to C5)
-  'a': 39, 's': 41, 'd': 43, 'f': 44, 'g': 46, 'h': 48, 'j': 50, 
-  'k': 52, 'l': 54, ';': 56, "'": 58,
+  // White keys - middle octave (C4 onwards)
+  's': 39, 'd': 41, 'f': 43, 'g': 44, 'h': 46, 'j': 48, 'k': 50, 
+  'l': 52, ';': 54, "'": 56, ']': 58,
   // Black keys - middle octave  
-  'w': 40, 'e': 42, 't': 45, 'y': 47, 'u': 49, 'o': 53, 'p': 55,
-  '[': 57, ']': 59,
+  'e': 40, 'r': 42, 'y': 45, 'u': 47, 'i': 49, 'p': 53, '[': 55,
+  '=': 57, '\\': 59,
   // Lower octave
   'z': 27, 'x': 29, 'c': 31, 'v': 32, 'b': 34, 'n': 36, 'm': 38,
 };
@@ -189,7 +189,7 @@ export const Piano = () => {
 
       <div className="text-center text-sm text-muted-foreground max-w-2xl">
         <p className="mb-2">🎹 <strong>Keyboard Shortcuts:</strong></p>
-        <p>Middle octave: A W S E D F T G Y H U J I K O L P ; [ ' ]</p>
+        <p>Middle octave: S E D R F G Y H U J I K L P ; [ ' = \</p>
         <p className="mt-1 text-xs">Click and drag on the piano or use your computer keyboard to play</p>
       </div>
     </div>
