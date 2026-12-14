@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ChevronDown, Pause, Play, RotateCcw, SlidersHorizontal, Timer } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ChevronDown, Pause, Play, RotateCcw, SlidersHorizontal, Timer } from "lucide-react";
 import { PracticeStage } from "@/features/practice/PracticeStage";
 import { practiceRange } from "@/features/practice/range";
 import type { PracticeMode, SessionResults } from "@/features/practice/session";
@@ -19,6 +19,7 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import NotFound from "./NotFound";
+import { BackButton } from "@/components/layout/BackButton";
 
 type Status = PracticeStatus;
 type HandChoice = "R" | "L" | "both";
@@ -72,11 +73,7 @@ const PracticeView = ({ song }: { song: Song }) => {
   return (
     <div className="shell flex flex-1 flex-col gap-3 py-4 md:h-[calc(100dvh-3.75rem)] md:min-h-[520px] md:flex-none">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="icon" asChild aria-label="Back to songs">
-          <Link to="/songs">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
+        <BackButton fallback="/songs" label="Back" />
         <div className="hidden shrink-0 sm:block">
           <Portrait composer={song.composer} genre={song.genre} title={song.title} className="aspect-[4/5] w-11 text-lg" />
         </div>
@@ -362,7 +359,7 @@ const Overlay = ({
                 <RotateCcw className="mr-1 h-4 w-4" /> Play again
               </Button>
               {nextSong && (
-                <Button variant="outline" onClick={() => navigate(`/songs/${nextSong.id}`)}>
+                <Button variant="outline" onClick={() => navigate(`/songs/${nextSong.id}`, { replace: true })}>
                   Next: {nextSong.title}
                 </Button>
               )}

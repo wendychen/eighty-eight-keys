@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, Play, RotateCcw } from "lucide-react";
 import { PianoKeyboard, type KeyMark } from "@/features/keyboard/PianoKeyboard";
 import { getLesson, LESSONS } from "@/features/lessons/curriculum";
 import { describeKey, parseTarget, prettyNote } from "@/features/lessons/targets";
@@ -25,6 +25,7 @@ import { useKeyMapping, useSettings } from "@/stores/settings";
 import { StarRating } from "@/components/StarRating";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { BackButton } from "@/components/layout/BackButton";
 import { AsideSection, WithAside } from "@/components/layout/Page";
 import NotFound from "./NotFound";
 
@@ -95,11 +96,7 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
   return (
     <div className="shell flex flex-1 flex-col gap-6 py-6">
       <div className="flex items-center gap-3 border-b pb-4">
-        <Button variant="ghost" size="icon" asChild aria-label="Back to lessons">
-          <Link to="/lessons">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
+        <BackButton fallback="/lessons" label="Back" />
         <div className="min-w-0 flex-1">
           <p className="smallcaps text-xs text-muted-foreground">
             Lesson {LESSONS.indexOf(lesson) + 1} of {LESSONS.length} · {lesson.unit}
@@ -522,7 +519,8 @@ const LessonComplete = ({ lesson, nextLesson }: { lesson: Lesson; nextLesson?: L
     <div className="mt-2 flex flex-wrap justify-center gap-3">
       {nextLesson ? (
         <Button asChild size="lg">
-          <Link to={`/lessons/${nextLesson.id}`}>
+          {/* Replace this lesson so Back returns to where the learner came from, not the finished lesson. */}
+          <Link to={`/lessons/${nextLesson.id}`} replace>
             Next lesson <ArrowRight className="ml-1 h-4 w-4" />
           </Link>
         </Button>
