@@ -54,3 +54,21 @@ test("reading pages start at the same left edge as the header", async ({ page })
     expect(Math.abs(h1.x - header.left), path).toBeLessThanOrEqual(4);
   }
 });
+
+test("reading pages use the full width: content reaches the header's right edge", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ["/songs", "/lessons", "/lessons/first-chords", "/progress", "/credits"]) {
+    await page.goto(path);
+    const header = await contentEdges(page, '[data-testid="header-bar"]');
+    // The rightmost visible content inside <main> (e.g. the sidebar), ignoring the page column itself.
+    const right = await page.locator("main").evaluate((main) => {
+      let max = 0;
+      for (const el of main.querySelectorAll("aside *, table, ul, ol, section")) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) max = Math.max(max, r.right);
+      }
+      return max;
+    });
+    expect(right, `${path} has no empty band on the right`).toBeGreaterThan(header.right - 8);
+  }
+});

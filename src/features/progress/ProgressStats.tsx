@@ -68,11 +68,11 @@ export const PracticeCalendar = () => {
   const count = weeks.flat().filter((d) => d && practised.has(d)).length;
 
   return (
-    <figure className="rule-double pt-4">
-      <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-display text-xl">Practice calendar</span>
-        <span className="text-sm text-muted-foreground">
-          {count} {count === 1 ? "day" : "days"} in the last {WEEKS} weeks
+    <figure className="rule-double pt-3">
+      <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span className="smallcaps text-xs font-medium text-muted-foreground">Practice calendar</span>
+        <span className="text-xs text-muted-foreground">
+          {count} {count === 1 ? "day" : "days"} in {WEEKS} weeks
         </span>
       </figcaption>
       <div className="overflow-x-auto">

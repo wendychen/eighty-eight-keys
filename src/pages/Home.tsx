@@ -64,7 +64,7 @@ const Home = () => {
           )}
         </div>
 
-        <Link to={`/songs/${frontispiece.id}`} className="group block w-56 justify-self-center focus-visible:outline-none md:w-64">
+        <Link to={`/songs/${frontispiece.id}`} className="group block w-56 justify-self-center focus-visible:outline-none md:mr-[3px] md:w-64 md:justify-self-end">
           <Portrait composer={frontispiece.composer} shape="plate" className="aspect-[4/5] w-full transition-transform duration-500 motion-safe:group-hover:-rotate-1" />
           <span className="mt-3 block text-center">
             <span className="smallcaps block text-xs text-muted-foreground">{showLast ? "Last played" : "Up next"}</span>

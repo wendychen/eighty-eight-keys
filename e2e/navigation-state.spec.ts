@@ -53,12 +53,17 @@ test("a lesson returns to the same step after Back or reload", async ({ page }) 
   await page.goto("/lessons/middle-c");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/step=2/);
+  const onStep2 = async () => {
+    await expect(page.getByText("Press middle C (C4).", { exact: true })).toBeVisible();
+    // The lesson outline marks it as the current step.
+    await expect(page.locator('[aria-current="step"]')).toContainText("Press middle C (C4).");
+  };
   await page.reload();
-  await expect(page.getByText("Press middle C (C4).")).toBeVisible();
+  await onStep2();
 
   await page.getByRole("link", { name: "Songs" }).click();
   await page.goBack();
-  await expect(page.getByText("Press middle C (C4).")).toBeVisible();
+  await onStep2();
 });
 
 test("a song's fitted key placement never replaces yours, even if the tab closes mid-song", async ({ page }) => {
