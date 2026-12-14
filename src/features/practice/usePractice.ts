@@ -7,6 +7,7 @@ import { fitTwoHand, reachableNotes, shortcutLabels } from "@/music/keymap";
 import { midiToName } from "@/music/theory";
 import { currentMapping, useKeyMapping, useSettings } from "@/stores/settings";
 import type { FallingNotesHandle } from "./FallingNotes";
+import { followSections } from "./follow";
 import { resolveKeyboardPress } from "./reach";
 import { PracticeSession, type PracticeMode, type SessionResults } from "./session";
 
@@ -42,6 +43,8 @@ export const usePractice = (
   const [marks, setMarks] = useState<ReadonlyMap<number, KeyMark>>(new Map());
   const [progress, setProgress] = useState(0);
   const [hint, setHint] = useState("");
+  /** Beat the song is waiting at ("" when not waiting); lets tests tell repeated prompts apart. */
+  const [waitBeat, setWaitBeat] = useState("");
 
   const sessionRef = useRef<PracticeSession | null>(null);
   const canvasRef = useRef<FallingNotesHandle>(null);
@@ -56,6 +59,14 @@ export const usePractice = (
   /** midi → time the red "wrong note" flash ends */
   const wrongFlashes = useRef(new Map<number, number>());
   const viewKey = useRef("");
+
+  /** Slides the laptop-key sections so the notes coming up have keys. */
+  const followKeys = (s: PracticeSession) => {
+    const m = currentMapping();
+    if (m.layout !== "two-hand") return;
+    const next = followSections(s, m);
+    if (next.leftStart !== m.leftStart || next.rightStart !== m.rightStart) useSettings.getState().setTwoHandStarts(next);
+  };
 
   /** Pushes session state into React only when it visibly changes. */
   const syncView = useCallback((s: PracticeSession) => {
@@ -80,12 +91,14 @@ export const usePractice = (
       : "";
     const bar = Math.min(s.song.bars, Math.max(1, Math.floor(s.time / s.song.beatsPerBar) + 1));
     const text = waitingFor ? `Play ${waitingFor}` : s.time < s.startBeat ? "Get ready…" : `Bar ${bar} of ${s.song.bars}`;
-    const key = [...next].map(([m, k]) => `${m}${k.tone}${k.finger ?? ""}`).join() + `|${pct}|${text}`;
+    const beat = s.isWaiting ? String(s.barrier) : "";
+    const key = [...next].map(([m, k]) => `${m}${k.tone}${k.finger ?? ""}`).join() + `|${pct}|${text}|${beat}`;
     if (key === viewKey.current) return;
     viewKey.current = key;
     setMarks(next);
     setProgress(pct);
     setHint(text);
+    setWaitBeat(beat);
   }, []);
 
   const newSession = useCallback(() => {
@@ -103,6 +116,7 @@ export const usePractice = (
       },
     );
     sessionRef.current = s;
+    followKeys(s);
     setResults(null);
     canvasRef.current?.draw(s);
     syncView(s);
@@ -116,14 +130,17 @@ export const usePractice = (
 
   useEffect(() => sessionRef.current?.setTempo(tempo), [tempo]);
 
-  // Place the laptop-keyboard sections where this song's hands play.
-  // Remember the learner's own placement (before fitting, so this effect must come first) and restore it on leave.
+  // Laptop-keyboard sections: remember the learner's own placement (this effect must come
+  // before fitting) and restore it on leave; fit them to the song; then follow the music.
   useEffect(() => {
-    const { leftOctave, rightOctave } = useSettings.getState();
-    return () => useSettings.getState().setTwoHandOctaves({ leftOctave, rightOctave });
+    const { leftStart, rightStart } = useSettings.getState();
+    return () => useSettings.getState().setTwoHandStarts({ leftStart, rightStart });
   }, []);
-  const setTwoHandOctaves = useSettings((st) => st.setTwoHandOctaves);
-  useEffect(() => setTwoHandOctaves(fitTwoHand(song.notes, hands)), [song, hands, setTwoHandOctaves]);
+  const setTwoHandStarts = useSettings((st) => st.setTwoHandStarts);
+  useEffect(() => {
+    setTwoHandStarts(fitTwoHand(song.notes, hands));
+    if (sessionRef.current) followKeys(sessionRef.current);
+  }, [song, hands, setTwoHandStarts]);
   const mapping = useKeyMapping();
   const showShortcuts = useSettings((st) => st.showShortcuts);
   const shortcuts = useMemo(() => (showShortcuts ? shortcutLabels(mapping) : undefined), [showShortcuts, mapping]);
@@ -161,6 +178,7 @@ export const usePractice = (
       // Clamp so a stalled tab doesn't jump the song forward.
       s.advance(Math.min(0.1, (now - last) / 1000));
       last = now;
+      followKeys(s);
       canvasRef.current?.draw(s);
       syncView(s);
       if (s.finished) {
@@ -210,5 +228,5 @@ export const usePractice = (
     };
   }, [togglePlay, pause]);
 
-  return { status, results, marks, progress, hint, canvasRef, shortcuts, start, togglePlay, restart };
+  return { status, results, marks, progress, hint, waitBeat, canvasRef, shortcuts, start, togglePlay, restart };
 };

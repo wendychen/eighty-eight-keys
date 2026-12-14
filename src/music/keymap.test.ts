@@ -1,19 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { SONGS } from "@/features/songs/catalog";
+import { followSections } from "@/features/practice/follow";
 import { resolveKeyboardPress } from "@/features/practice/reach";
+import { PracticeSession, type TrackedNote } from "@/features/practice/session";
 import {
   DEFAULT_MAPPING,
   KEY_OFFSETS,
-  LEFT_OFFSETS,
-  RIGHT_OFFSETS,
+  LEFT_SECTION,
+  RIGHT_SECTION,
   fitTwoHand,
+  followStart,
+  sectionNotes,
+  sectionReach,
   labelsForOctave,
   midiForCode,
   noteForCode,
   reachableNotes,
   shortcutLabels,
 } from "./keymap";
-import { isBlackKey, midiToName } from "./theory";
+import { isBlackKey, midiToName, nameToMidi } from "./theory";
 
 const noteFor = (code: string, octave = 4) => midiToName(midiForCode(code, octave)!);
 
@@ -51,59 +56,103 @@ describe("one-row layout", () => {
 });
 
 describe("two-hand layout", () => {
-  const m = { ...DEFAULT_MAPPING, layout: "two-hand" as const, leftOctave: 3, rightOctave: 4 };
-  const name = (code: string) => midiToName(noteForCode(code, m)!);
+  const m = { ...DEFAULT_MAPPING, layout: "two-hand" as const, leftStart: nameToMidi("C3"), rightStart: nameToMidi("C4") };
+  const name = (code: string, mapping = m) => midiToName(noteForCode(code, mapping)!);
 
-  it("plays the left hand from Z and the right hand from Q, each with its black keys above", () => {
-    expect(["KeyZ", "KeyS", "KeyX", "KeyM", "Comma", "Slash"].map(name)).toEqual(["C3", "C#3", "D3", "B3", "C4", "E4"]);
-    expect(["KeyQ", "Digit2", "KeyW", "KeyU", "KeyI", "BracketRight"].map(name)).toEqual(["C4", "C#4", "D4", "B4", "C5", "G5"]);
+  it("plays the left hand from Z and the right hand from Q, black keys on the row above", () => {
+    expect(["KeyZ", "KeyS", "KeyX", "KeyD", "KeyC", "KeyV", "KeyM", "Comma", "Slash"].map((c) => name(c))).toEqual(
+      ["C3", "C#3", "D3", "D#3", "E3", "F3", "B3", "C4", "E4"],
+    );
+    expect(["KeyQ", "Digit2", "KeyW", "KeyU", "KeyI", "Equal", "BracketRight"].map((c) => name(c))).toEqual(
+      ["C4", "C#4", "D4", "B4", "C5", "F#5", "G5"],
+    );
+    // No black key between E and F, or B and C: those upper-row keys do nothing.
+    expect(noteForCode("Digit4", m)).toBeUndefined();
+    expect(noteForCode("KeyF", m)).toBeUndefined();
   });
 
-  it("keeps each section piano-shaped: digit/home-row keys are black, letter rows white", () => {
-    for (const [code, offset] of [...Object.entries(LEFT_OFFSETS), ...Object.entries(RIGHT_OFFSETS)]) {
-      const black = /^Digit|^Key[SDGHJL]$|^Semicolon$|^Equal$/.test(code);
-      expect(isBlackKey(60 + offset), code).toBe(black);
+  it("can start a section on any white key, keeping black keys in piano position", () => {
+    const fromB = { ...m, rightStart: nameToMidi("B3") };
+    const codes = ["KeyQ", "KeyW", "Digit3", "KeyE", "Digit4", "KeyR", "KeyT", "Digit6", "KeyY"];
+    expect(codes.map((c) => name(c, fromB))).toEqual(["B3", "C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4"]);
+    // Digit2 now sits between B and C, where there is no black key.
+    expect(noteForCode("Digit2", fromB)).toBeUndefined();
+    expect(name("Digit3", fromB)).toBe("C#4");
+  });
+
+  it("keeps every section piano-shaped wherever it starts", () => {
+    for (let start = 21; start <= 89; start++) {
+      if (isBlackKey(start)) continue;
+      for (const section of [LEFT_SECTION, RIGHT_SECTION]) {
+        const notes = sectionNotes(section, start);
+        for (const code of section.whites) expect(isBlackKey(notes.get(code)!)).toBe(false);
+        for (const code of section.blacks) if (notes.has(code)) expect(isBlackKey(notes.get(code)!)).toBe(true);
+      }
     }
   });
 
-  it("moves each section independently", () => {
-    expect(midiToName(noteForCode("KeyZ", { ...m, leftOctave: 2 })!)).toBe("C2");
-    expect(midiToName(noteForCode("KeyQ", { ...m, rightOctave: 5 })!)).toBe("C5");
-  });
-
-  it("labels overlapping notes with the right-hand key", () => {
-    expect(shortcutLabels(m).get(60)).toBe("Q");
-    expect(shortcutLabels(m).get(48)).toBe("Z");
+  it("shifts a section by an octave and labels overlaps with the right-hand key", () => {
+    expect(name("KeyZ", { ...m, leftStart: nameToMidi("C2") })).toBe("C2");
+    expect(shortcutLabels(m).get(nameToMidi("C4"))).toBe("Q");
+    expect(shortcutLabels(m).get(nameToMidi("C3"))).toBe("Z");
   });
 });
 
 describe("fitting the layout to a song", () => {
-  it("puts each hand's section over that hand's notes (Canon in D)", () => {
-    const canon = SONGS.find((s) => s.id === "canon-in-d")!;
-    const fit = fitTwoHand(canon.notes, ["R", "L"]);
-    const reach = reachableNotes({ ...DEFAULT_MAPPING, ...fit });
-    const share = (hand: string) => {
-      const notes = canon.notes.filter((n) => n.hand === hand);
-      return notes.filter((n) => reach.has(n.midi)).length / notes.length;
-    };
-    expect(share("L")).toBe(1); // the ground bass fits entirely
-    expect(share("R")).toBeGreaterThan(0.8); // the violin line spans three octaves; most of it fits
+  it("covers the phrase D–B–D–A–G–B–A–G in Canon in D without leaving B3 blank", () => {
+    const phrase = ["D4", "B3", "D4", "A4", "G4", "B4", "A4", "G4"].map(nameToMidi);
+    const start = followStart("R", nameToMidi("C4"), [nameToMidi("B3")], phrase);
+    const reach = sectionReach("R", start);
+    expect(phrase.every((n) => reach.has(n))).toBe(true);
   });
 
-  it("lets every note of every song be played from a laptop keyboard (directly or by note name)", () => {
-    for (const song of SONGS) {
-      const fit = fitTwoHand(song.notes, song.hands);
-      const reach = reachableNotes({ ...DEFAULT_MAPPING, ...fit });
-      const classes = new Set([...reach].map((m) => m % 12));
-      const unplayable = song.notes.filter((n) => !reach.has(n.midi) && !classes.has(n.midi % 12));
-      expect(unplayable, song.id).toHaveLength(0);
-    }
+  it("puts the Canon's ground bass entirely under the left hand", () => {
+    const canon = SONGS.find((s) => s.id === "canon-in-d")!;
+    const fit = fitTwoHand(canon.notes, ["R", "L"]);
+    const reach = sectionReach("L", fit.leftStart);
+    expect(canon.notes.filter((n) => n.hand === "L").every((n) => reach.has(n.midi))).toBe(true);
   });
 
   it("uses the spare section to extend a one-hand piece", () => {
     const fit = fitTwoHand([{ midi: 40, hand: "R" }, { midi: 72, hand: "R" }, { midi: 74, hand: "R" }], ["R"]);
     const reach = reachableNotes({ ...DEFAULT_MAPPING, ...fit });
     expect([40, 72, 74].every((n) => reach.has(n))).toBe(true);
+  });
+
+  it("doesn't move a section while the coming notes are already under the hand", () => {
+    const c4 = nameToMidi("C4");
+    expect(followStart("R", c4, [nameToMidi("E4")], [nameToMidi("G4")])).toBe(c4);
+  });
+});
+
+describe("following the music", () => {
+  type Mode = "wait" | "play";
+  const cases = SONGS.flatMap((song) =>
+    (song.hands.length === 2 ? [["R"], ["L"], ["R", "L"]] : [["R"]]).flatMap((hands) =>
+      (["wait", "play"] as Mode[]).map((mode) => [`${song.id} · ${hands.join("+")} · ${mode}`, song, hands as ("R" | "L")[], mode] as const),
+    ),
+  );
+
+  it.each(cases)("%s: every note has a laptop key when it's due", (_name, song, hands, mode) => {
+    const s = new PracticeSession(song, { mode, hands, tempo: 1 });
+    let starts = fitTwoHand(song.notes, hands);
+    const missing: string[] = [];
+    const checked = new Set<TrackedNote>();
+    for (let frame = 0; frame < 400_000 && !s.finished; frame++) {
+      starts = followSections(s, starts);
+      const reach = reachableNotes({ ...DEFAULT_MAPPING, ...starts });
+      // Wait mode: the notes being waited for. Play mode: notes reaching the keys right now.
+      const due = mode === "wait" ? (s.isWaiting ? s.currentTargets : []) : s.pendingNow.filter((n) => n.start <= s.time);
+      for (const n of due) {
+        if (checked.has(n)) continue;
+        checked.add(n);
+        if (!reach.has(n.midi)) missing.push(`${midiToName(n.midi)} (${n.hand}) at beat ${n.start}`);
+        s.press(n.midi);
+      }
+      s.advance(0.01);
+    }
+    expect(s.finished).toBe(true);
+    expect(missing).toEqual([]);
   });
 });
 

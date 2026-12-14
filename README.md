@@ -24,11 +24,11 @@ Learn piano in the browser by playing real songs. Take short lessons or pick a s
 Two layouts, switchable in Free play:
 
 ```
-Two-hand layout (default): each hand has its own section and octave
-  2 3   5 6 7   9 0   =          right hand, black keys
- Q W E R T Y U I O P [ ]         right hand, white keys (from C)
-  S D   G H J   L ;              left hand, black keys
- Z X C V B N M , . /             left hand, white keys (from C)
+Two-hand layout (default): each hand has its own section
+ 1 2 3 4 5 6 7 8 9 0 - =         right hand, black keys (between the white keys below)
+  Q W E R T Y U I O P [ ]        right hand, white keys
+ A S D F G H J K L ;             left hand, black keys
+  Z X C V B N M , . /            left hand, white keys
  ← →  shift the left hand       ↓ ↑  shift the right hand
 
 One-row layout:
@@ -39,7 +39,7 @@ One-row layout:
 Space  sustain pedal            Enter  start / pause a song
 ```
 
-When you open a song, the two sections move to where each hand's notes are. Notes that still fall outside the laptop's reach accept the same note name in any octave, and the hint says so (e.g. "Play B3 (any B)"). Keys are matched by physical position, so this works on QWERTY, AZERTY, Dvorak and other layouts.
+Each section can start on any white key, with the black keys always in piano position on the row above. In songs, each section follows its hand's music, sliding just before the notes arrive, so every note you need has a key (the letters on the on-screen piano always show which). Keys are matched by physical position, so this works on QWERTY, AZERTY, Dvorak and other layouts.
 
 ## Development
 
@@ -49,9 +49,17 @@ Requires Node.js 20+.
 npm install
 npm run dev        # http://localhost:8080
 npm test           # unit tests (Vitest)
+npm run test:e2e   # end-to-end tests (Playwright) against a production build
+npm run test:all   # lint + unit + end-to-end
 npm run lint
 npm run build      # type-check + production build
 ```
+
+### Tests
+
+- **Unit (Vitest, `src/**/*.test.ts`)**: note maths, key layouts, the song notation, the practice engine, streaks and lessons. Every song is played through in wait mode with both hands, and every song × hand choice × mode is checked to have a laptop key for each note when it's due.
+- **End-to-end (Playwright, `e2e/`)**: every page renders without errors; free play on the laptop, mouse and touch; a complete song played from laptop keys with results saved; Canon in D and Prelude in C played with both hands from the laptop; lessons; theme persistence; offline use; phone layout; and an axe-core accessibility scan of every page in both themes. Locally the installed Google Chrome is used; run `npx playwright install chromium` if you don't have it.
+- **CI (`.github/workflows/ci.yml`)**: lint, types and unit tests; the Playwright suite; and a Docker build with a smoke test, on every push to `main` and every pull request.
 
 ### Project layout
 

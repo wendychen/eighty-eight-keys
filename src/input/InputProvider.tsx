@@ -7,12 +7,22 @@ import { useMidiInput } from "./useMidiInput";
 
 const KEYBOARD_VELOCITY = 0.75;
 
-const isTypingTarget = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
-    // Arrow keys belong to focused sliders, menus and option lists.
-    Boolean(target.closest('[role="slider"], [role="listbox"], [role="menu"], [role="combobox"]')));
+const NAVIGATION_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+
+/**
+ * Whether a key press belongs to the focused control rather than the piano:
+ * text fields keep every key; sliders, menus and option groups keep only their
+ * navigation keys, so notes still play after adjusting the speed slider.
+ */
+const belongsToFocusedControl = (e: KeyboardEvent) => {
+  const target = e.target;
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return true;
+  return (
+    NAVIGATION_KEYS.has(e.code) &&
+    Boolean(target.closest('[role="slider"], [role="listbox"], [role="menu"], [role="combobox"], [role="radiogroup"], [role="group"]'))
+  );
+};
 
 const octaveShiftFor = (code: string, layout: string): { section: OctaveSection; delta: number } | undefined => {
   if (layout === "one-row") {
@@ -71,7 +81,7 @@ export const InputProvider = () => {
     const down = new Map<string, number>();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || belongsToFocusedControl(e)) return;
       const settings = useSettings.getState();
 
       if (e.code === CONTROL_KEYS.sustain) {

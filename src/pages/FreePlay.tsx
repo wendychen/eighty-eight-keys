@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PianoKeyboard } from "@/features/keyboard/PianoKeyboard";
 import { useActiveNotes } from "@/input/useActiveNotes";
-import { cOf, MAX_OCTAVE, MIN_OCTAVE, shortcutLabels, type LayoutId } from "@/music/keymap";
+import { cOf, MAX_OCTAVE, MIN_OCTAVE, shortcutLabels, startName, type LayoutId } from "@/music/keymap";
 import { detectChord, midiToName, nameToMidi, PIANO_MAX, PIANO_MIN } from "@/music/theory";
 import { useKeyMapping, useSettings, type OctaveSection } from "@/stores/settings";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,7 @@ const FreePlay = () => {
   const { showNoteNames, setShowNoteNames, showShortcuts, setShowShortcuts, sustain, setSustain, setLayout } = useSettings();
   const mapping = useKeyMapping();
   const shortcuts = useMemo(() => (showShortcuts ? shortcutLabels(mapping) : undefined), [showShortcuts, mapping]);
-  const lowestMapped = mapping.layout === "one-row" ? cOf(mapping.baseOctave) - 12 : cOf(mapping.leftOctave);
+  const lowestMapped = mapping.layout === "one-row" ? cOf(mapping.baseOctave) - 12 : mapping.leftStart;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Keep the keys you can reach from the computer keyboard in view.
@@ -102,11 +102,11 @@ const FreePlay = () => {
 
         {mapping.layout === "two-hand" ? (
           <>
-            <OctaveStepper section="left" label="Left hand (Z row)" octave={mapping.leftOctave} keys={["←", "→"]} />
-            <OctaveStepper section="right" label="Right hand (Q row)" octave={mapping.rightOctave} keys={["↓", "↑"]} />
+            <OctaveStepper section="left" label="Left hand (Z row)" start={mapping.leftStart} keys={["←", "→"]} />
+            <OctaveStepper section="right" label="Right hand (Q row)" start={mapping.rightStart} keys={["↓", "↑"]} />
           </>
         ) : (
-          <OctaveStepper section="base" label="Home row" octave={mapping.baseOctave} keys={["-", "="]} />
+          <OctaveStepper section="base" label="Home row" start={cOf(mapping.baseOctave)} keys={["-", "="]} />
         )}
 
         <Button
@@ -178,12 +178,13 @@ const Kbd = ({ children, className }: { children: React.ReactNode; className?: s
 const OctaveStepper = ({
   section,
   label,
-  octave,
+  start,
   keys,
 }: {
   section: OctaveSection;
   label: string;
-  octave: number;
+  /** Note played by the first key of the section. */
+  start: number;
   keys: [string, string];
 }) => {
   const shiftOctave = useSettings((s) => s.shiftOctave);
@@ -193,14 +194,14 @@ const OctaveStepper = ({
         variant="outline"
         size="icon"
         aria-label={`${label}: octave down`}
-        disabled={octave <= MIN_OCTAVE}
+        disabled={start - 12 < cOf(MIN_OCTAVE)}
         onClick={() => shiftOctave(section, -1)}
       >
         <ChevronLeft className="h-4 w-4" />
       </Button>
       <div className="min-w-32 text-center text-sm">
         <div className="font-medium">
-          {label}: C{octave}
+          {label}: {startName(start)}
         </div>
         <div className="text-xs text-muted-foreground">
           <Kbd>{keys[0]}</Kbd> / <Kbd>{keys[1]}</Kbd> to shift
@@ -210,7 +211,7 @@ const OctaveStepper = ({
         variant="outline"
         size="icon"
         aria-label={`${label}: octave up`}
-        disabled={octave >= MAX_OCTAVE}
+        disabled={start + 12 > cOf(MAX_OCTAVE)}
         onClick={() => shiftOctave(section, 1)}
       >
         <ChevronRight className="h-4 w-4" />
@@ -233,9 +234,9 @@ const ShortcutGuide = () => {
       <div className="mt-3 space-y-1 font-mono text-muted-foreground">
         {layout === "two-hand" ? (
           <>
-            <GuideRow label="Right hand, black" keys="2 3 · 5 6 7 · 9 0 · =" />
+            <GuideRow label="Right hand, black" keys="1 2 3 4 5 6 7 8 9 0 - =" />
             <GuideRow label="Right hand, white" keys="Q W E R T Y U I O P [ ]" />
-            <GuideRow label="Left hand, black" keys="S D · G H J · L ;" />
+            <GuideRow label="Left hand, black" keys="A S D F G H J K L ;" />
             <GuideRow label="Left hand, white" keys="Z X C V B N M , . /" />
           </>
         ) : (
@@ -248,7 +249,7 @@ const ShortcutGuide = () => {
       </div>
       <p className="mt-3 text-muted-foreground">
         {layout === "two-hand"
-          ? "Each hand has its own section and octave, so you can play both at once. When you open a song, the sections move to where that song's notes are, and if a note is still out of reach, the same note in any octave counts."
+          ? "Each hand has its own section, so you can play both at once. The letter row gives white keys; the key above and between two letters gives the black key between them, if there is one (the letters on the piano show exactly which). In songs, each section moves to follow its hand's notes, so every note you need has a key."
           : "One piano-shaped row, handy for melodies with one hand."}{" "}
         Keys follow their physical position, so this works on any keyboard layout. Plug in a MIDI keyboard and turn on
         MIDI at the top of the page to play the real thing.

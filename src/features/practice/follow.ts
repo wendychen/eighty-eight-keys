@@ -1,0 +1,77 @@
+import { bestStart, followStart, sectionReach } from "@/music/keymap";
+import type { Hand } from "@/music/song";
+import type { PracticeSession, TrackedNote } from "./session";
+
+/**
+ * How far ahead a note counts as "coming": the same 3 seconds the falling-notes
+ * view shows, so a note's key has its letter from the moment the note appears.
+ */
+const SOON_SECONDS = 3;
+/** How much of the music ahead a section tries to keep under the hand. */
+const COMING_UP_BEATS = 8;
+
+type Starts = { leftStart: number; rightStart: number };
+const KEY = { R: "rightStart", L: "leftStart" } as const;
+const OTHER: Record<Hand, Hand> = { R: "L", L: "R" };
+
+/**
+ * Two-hand laptop layout: keeps each hand's section over that hand's music so
+ * every note the learner must play has a key when it's due.
+ *
+ * - Nothing moves while the next notes are already under the hands.
+ * - When a note due within SOON_SECONDS isn't, that hand's
+ *   section slides so its very next notes fit and as much of the next few bars
+ *   as possible fits too, moving as little as possible.
+ * - If a hand's next chord is wider than its section, the left section keeps
+ *   the lowest notes, the right section the highest, and the other section
+ *   slides over to pick up the rest when it can do so without losing its own.
+ */
+export const followSections = (s: PracticeSession, starts: Starts): Starts => {
+  const next = { ...starts };
+  const soon = s.time + SOON_SECONDS / s.secondsPerBeat;
+  const horizon = Math.max(soon, s.time + COMING_UP_BEATS);
+  const hands = s.options.hands as Hand[];
+
+  const pendingOf = (hand: Hand) =>
+    s.notes.filter((n) => n.user && n.hand === hand && n.status === "pending" && n.start <= horizon);
+  const immediateOf = (pending: TrackedNote[]) => {
+    if (pending.length === 0) return [];
+    const first = Math.min(...pending.map((n) => n.start));
+    return pending.filter((n) => n.start === first).map((n) => n.midi);
+  };
+
+  const pending = { R: pendingOf("R"), L: pendingOf("L") };
+  const immediate = { R: immediateOf(pending.R), L: immediateOf(pending.L) };
+
+  for (const hand of hands) {
+    if (pending[hand].length === 0) continue;
+    const key = KEY[hand];
+    const reach = sectionReach(hand, next[key]);
+    const dueSoon = pending[hand].filter((n) => n.start <= soon);
+    if (dueSoon.every((n) => reach.has(n.midi))) continue;
+
+    // Notes due soon count double so the section favours what's about to happen.
+    const wanted = [...dueSoon.map((n) => n.midi), ...pending[hand].map((n) => n.midi)];
+    const fitsWhole = bestStart(hand, [], { required: immediate[hand], fallback: next[key] });
+    if (immediate[hand].every((n) => sectionReach(hand, fitsWhole).has(n))) {
+      next[key] = followStart(hand, next[key], immediate[hand], wanted);
+    } else {
+      // Too wide for one section: anchor on the outer note this hand is responsible for.
+      const outer = hand === "L" ? Math.min(...immediate[hand]) : Math.max(...immediate[hand]);
+      next[key] = bestStart(hand, immediate[hand], { required: [outer], prefer: next[key], fallback: next[key] });
+    }
+  }
+
+  // Hand over whatever one section can't reach to the other section, if it can take it.
+  for (const hand of hands) {
+    const missed = immediate[hand].filter((n) => !sectionReach(hand, next[KEY[hand]]).has(n));
+    if (missed.length === 0) continue;
+    const other = OTHER[hand];
+    const otherKey = KEY[other];
+    const keep = hands.includes(other) ? immediate[other] : [];
+    const required = [...keep, ...missed];
+    const candidate = bestStart(other, pending[other].map((n) => n.midi), { required, prefer: next[otherKey], fallback: next[otherKey] });
+    if (required.every((n) => sectionReach(other, candidate).has(n))) next[otherKey] = candidate;
+  }
+  return next;
+};

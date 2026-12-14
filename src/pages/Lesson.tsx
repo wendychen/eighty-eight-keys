@@ -10,7 +10,7 @@ import { practiceRange } from "@/features/practice/range";
 import { usePractice } from "@/features/practice/usePractice";
 import { noteBus } from "@/input/noteBus";
 import { useActiveNotes } from "@/input/useActiveNotes";
-import { shortcutLabels } from "@/music/keymap";
+import { DEFAULT_LEFT_START, DEFAULT_RIGHT_START, shortcutLabels } from "@/music/keymap";
 import { buildSong } from "@/music/song";
 import { nameToMidi, snapRangeToWhiteKeys } from "@/music/theory";
 import { useProgress } from "@/stores/progress";
@@ -41,8 +41,11 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
 
   useEffect(() => touch("lesson", lesson.id), [touch, lesson.id]);
   // Lessons describe keys from middle C, so start from the default placement (left C3, right C4).
-  const setTwoHandOctaves = useSettings((s) => s.setTwoHandOctaves);
-  useEffect(() => setTwoHandOctaves({ leftOctave: 3, rightOctave: 4 }), [setTwoHandOctaves, lesson.id]);
+  const setTwoHandStarts = useSettings((s) => s.setTwoHandStarts);
+  useEffect(
+    () => setTwoHandStarts({ leftStart: DEFAULT_LEFT_START, rightStart: DEFAULT_RIGHT_START }),
+    [setTwoHandStarts, lesson.id],
+  );
 
   const next = useCallback(() => {
     if (isLast) {
@@ -355,7 +358,7 @@ const PlayView = ({ step, onDone, songId }: StepProps<PlayStep> & { songId: stri
   );
   const [low, high] = useMemo(() => practiceRange(song), [song]);
   const mode = step.mode ?? "wait";
-  const { status, results, marks, hint, canvasRef, shortcuts, start, restart } = usePractice(
+  const { status, results, marks, hint, waitBeat, canvasRef, shortcuts, start, restart } = usePractice(
     song,
     { mode, hands: step.hands ?? ["R"], tempo: 1, metronome: mode === "play" },
     (r) => {
@@ -368,7 +371,7 @@ const PlayView = ({ step, onDone, songId }: StepProps<PlayStep> & { songId: stri
     <>
       <Prompt done={passed}>
         <p>{step.prompt}</p>
-        <p className="mt-1 min-h-5 text-sm text-muted-foreground" aria-live="polite">
+        <p className="mt-1 min-h-5 text-sm text-muted-foreground" aria-live="polite" data-testid="practice-status" data-beat={waitBeat}>
           {status === "playing" ? hint : mode === "play" ? "The metronome counts you in for one bar." : "The music waits for each note."}
         </p>
       </Prompt>

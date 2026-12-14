@@ -58,7 +58,7 @@ const PracticeView = ({ song }: { song: Song }) => {
     [loopPhrase, song.bars],
   );
 
-  const { status, results, marks, progress, hint, canvasRef, shortcuts, start, togglePlay, restart } = usePractice(
+  const { status, results, marks, progress, hint, waitBeat, canvasRef, shortcuts, start, togglePlay, restart } = usePractice(
     song,
     { mode, hands: HAND_LIST[hands], tempo, metronome, loop },
     (r) => {
@@ -133,6 +133,7 @@ const PracticeView = ({ song }: { song: Song }) => {
         <Progress value={progress} className="h-1.5 flex-1" aria-label="Song progress" />
         <span
           data-testid="practice-status"
+          data-beat={waitBeat}
           className={`w-36 truncate text-right sm:w-56 ${hint.startsWith("Play") ? "font-medium text-foreground" : "text-muted-foreground"}`}
           aria-live="polite"
         >

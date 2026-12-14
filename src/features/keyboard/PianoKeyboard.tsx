@@ -121,6 +121,8 @@ const Key = memo(({ rect, pressed, mark, shortcut, showName }: KeyProps) => {
       data-midi={rect.midi}
       data-note={name}
       data-pressed={pressed || undefined}
+      data-shortcut={shortcut}
+      data-mark={mark?.tone}
       className={cn(
         "absolute top-0 flex flex-col items-center justify-end overflow-hidden transition-[transform,background-color] duration-75",
         rect.isBlack

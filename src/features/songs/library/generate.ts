@@ -1,4 +1,5 @@
-import { isBlackKey, midiToName, nameToMidi } from "@/music/theory";
+import { whiteStep } from "@/music/keymap";
+import { midiToName, nameToMidi } from "@/music/theory";
 
 /**
  * Helpers that write regular patterns (arpeggios, scales, études) in song
@@ -20,16 +21,7 @@ export const majorScale = (tonic: number, direction: 1 | -1): number[] => {
   return notes;
 };
 
-/** Moves `steps` white keys from a white key. */
-export const whiteStep = (midi: number, steps: number) => {
-  let m = midi;
-  const dir = Math.sign(steps);
-  for (let n = Math.abs(steps); n > 0; ) {
-    m += dir;
-    if (!isBlackKey(m)) n--;
-  }
-  return m;
-};
+export { whiteStep } from "@/music/keymap";
 
 const note = (midi: number, finger?: number) => midiToName(midi) + (finger ? `:${finger}` : "");
 

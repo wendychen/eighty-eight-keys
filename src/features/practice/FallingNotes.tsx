@@ -3,8 +3,8 @@ import { layoutKeys, type KeyRect } from "@/features/keyboard/geometry";
 import { pitchClass } from "@/music/theory";
 import type { PracticeSession, TrackedNote } from "./session";
 
-/** Seconds of music visible above the keys. */
-const VISIBLE_SECONDS = 3;
+/** Seconds of music visible above the keys (follow.ts looks the same distance ahead). */
+export const VISIBLE_SECONDS = 3;
 
 export interface FallingNotesHandle {
   draw: (session: PracticeSession) => void;
