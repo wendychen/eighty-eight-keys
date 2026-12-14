@@ -13,7 +13,7 @@ const ProgressPage = () => {
   const played = SONGS.filter((s) => songs[s.id]);
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-10">
+    <div className="shell space-y-8 py-10 [&>*]:max-w-5xl">
       <div>
         <p className="smallcaps text-sm text-muted-foreground">Little by little</p>
         <h1 className="mt-2 text-5xl font-semibold tracking-tight">Your progress</h1>

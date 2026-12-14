@@ -42,7 +42,7 @@ const Home = () => {
   ].filter(Boolean) as { to: string; kind: string; title: string; note: string }[];
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-10">
+    <div className="shell pt-10">
       <section className="grid gap-10 md:grid-cols-[1fr_auto] md:items-start">
         <div className="max-w-xl">
           <p className="smallcaps text-sm text-muted-foreground">Eighty-Eight Keys · The practice room</p>

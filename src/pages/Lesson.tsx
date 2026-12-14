@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Play, RotateCcw } from "lucide-react";
 import { PianoKeyboard, type KeyMark } from "@/features/keyboard/PianoKeyboard";
 import { getLesson, LESSONS } from "@/features/lessons/curriculum";
@@ -35,7 +35,19 @@ const LessonPage = () => {
 };
 
 const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
-  const [index, setIndex] = useState(0);
+  // The step lives in the address (?step=3, 1-based) so Back and reload return to it.
+  const [params, setParams] = useSearchParams();
+  const requested = Number(params.get("step") ?? "1") - 1;
+  const index = Number.isInteger(requested) && requested >= 0 && requested < lesson.steps.length ? requested : 0;
+  const setIndex = useCallback(
+    (update: (i: number) => number) =>
+      setParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("step", String(update(index) + 1));
+        return next;
+      }, { replace: true }),
+    [setParams, index],
+  );
   const [stepDone, setStepDone] = useState(false);
   const [finished, setFinished] = useState(false);
   const completeLesson = useProgress((s) => s.completeLesson);
@@ -44,14 +56,8 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
   const isLast = index === lesson.steps.length - 1;
 
   useEffect(() => touch("lesson", lesson.id), [touch, lesson.id]);
-  // Remember the learner's own laptop-key placement (read before any step moves it)
-  // and put it back when they leave the lesson.
-  const ownStarts = useRef<{ leftStart: number; rightStart: number } | null>(null);
-  if (ownStarts.current === null) {
-    const { leftStart, rightStart } = useSettings.getState();
-    ownStarts.current = { leftStart, rightStart };
-  }
-  useEffect(() => () => useSettings.getState().setTwoHandStarts(ownStarts.current!), []);
+  // Put the learner's own laptop-key placement back when they leave the lesson.
+  useEffect(() => () => useSettings.getState().restoreHomeStarts(), []);
 
   const next = useCallback(() => {
     if (isLast) {
@@ -61,7 +67,7 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
       setIndex((i) => i + 1);
       setStepDone(false);
     }
-  }, [isLast, completeLesson, lesson.id]);
+  }, [isLast, completeLesson, lesson.id, setIndex]);
 
   // Enter continues once a step is done (play steps use Enter for start/pause instead).
   useEffect(() => {
@@ -80,7 +86,7 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
   const nextLesson = LESSONS[LESSONS.indexOf(lesson) + 1];
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-6">
+    <div className="shell flex flex-1 flex-col gap-5 py-6 [&>*]:max-w-5xl">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" asChild aria-label="Back to lessons">
           <Link to="/lessons">

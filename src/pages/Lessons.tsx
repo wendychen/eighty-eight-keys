@@ -12,7 +12,7 @@ const Lessons = () => {
   const doneCount = LESSONS.filter((l) => completed[l.id]).length;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-10">
+    <div className="shell pt-10 [&>*]:max-w-3xl">
       <p className="smallcaps text-sm text-muted-foreground">A short course</p>
       <h1 className="mt-2 text-5xl font-semibold tracking-tight">Lessons</h1>
       <p className="mt-4 text-muted-foreground">
