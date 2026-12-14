@@ -3,91 +3,95 @@
 @tailwind utilities;
 
 /*
- * Design tokens: "warm paper". Colours are HSL triplets consumed by
- * tailwind.config.ts (and read directly by the falling-notes canvas).
- * Light is the default; `.dark` on <html> switches to warm charcoal.
+ * Design tokens: "meadow". Fresh grass greens on a pale, sunlit background.
+ * Colours are HSL triplets consumed by tailwind.config.ts (and read directly
+ * by the falling-notes canvas). Light is the default; `.dark` on <html>
+ * switches to a deep forest night.
  */
 @layer base {
   :root {
-    --background: 38 41% 95%;
-    --foreground: 30 13% 20%;
+    --background: 87 41% 95%;
+    --foreground: 104 23% 16%;
 
-    --card: 43 100% 99%;
-    --card-foreground: 30 13% 20%;
-    --popover: 43 100% 99%;
-    --popover-foreground: 30 13% 20%;
+    --card: 84 56% 98%;
+    --card-foreground: 104 23% 16%;
+    --popover: 84 56% 98%;
+    --popover-foreground: 104 23% 16%;
 
-    --primary: 14 46% 56%;
-    --primary-foreground: 43 100% 99%;
-    --secondary: 37 36% 90%;
-    --secondary-foreground: 30 13% 20%;
-    --muted: 37 36% 90%;
-    --muted-foreground: 30 9% 43%;
-    --accent: 36 39% 86%;
-    --accent-foreground: 30 13% 20%;
+    --primary: 106 45% 35%;
+    --primary-foreground: 84 56% 98%;
+    --secondary: 90 37% 89%;
+    --secondary-foreground: 104 23% 16%;
+    --muted: 90 37% 89%;
+    --muted-foreground: 102 13% 35%;
+    --accent: 91 39% 86%;
+    --accent-foreground: 104 23% 16%;
 
-    --destructive: 351 44% 51%;
-    --destructive-foreground: 43 100% 99%;
-    --success: 126 20% 42%;
+    --destructive: 11 54% 50%;
+    --destructive-foreground: 84 56% 98%;
+    --success: 116 37% 36%;
 
-    --border: 37 30% 85%;
-    --input: 37 30% 82%;
-    --ring: 14 46% 56%;
+    --border: 91 31% 83%;
+    --input: 92 29% 78%;
+    --ring: 106 45% 35%;
     --radius: 0.875rem;
-    --shadow: 30 24% 29%;
+    --shadow: 105 32% 22%;
 
     /* Piano */
-    --key-white: 43 100% 99%;
-    --key-white-pressed: 38 35% 85%;
-    --key-black: 28 13% 20%;
-    --key-black-pressed: 28 12% 32%;
-    --piano-body: 37 32% 87%;
+    --key-white: 80 60% 99%;
+    --key-white-pressed: 89 32% 86%;
+    --key-black: 100 23% 15%;
+    --key-black-pressed: 98 17% 26%;
+    --piano-body: 90 34% 86%;
 
-    /* Hands: keys, falling notes and legends */
-    --hand-right: 210 29% 56%;
-    --hand-left: 127 16% 57%;
-    --hand-auto: 269 17% 66%;
+    /* Hands: sky blue (right), sunflower (left), lilac (played for you) */
+    --hand-right: 206 42% 50%;
+    --hand-left: 40 62% 53%;
+    --hand-auto: 267 33% 66%;
     /* Text drawn on top of a coloured note */
-    --note-ink: 43 100% 99%;
+    --note-ink: 84 56% 98%;
+    /* Soft sunlight in the page background */
+    --sun: 48 90% 70%;
   }
 
   .dark {
-    --background: 30 11% 11%;
-    --foreground: 37 39% 91%;
+    --background: 111 17% 8%;
+    --foreground: 92 35% 89%;
 
-    --card: 30 11% 14%;
-    --card-foreground: 37 39% 91%;
-    --popover: 30 11% 14%;
-    --popover-foreground: 37 39% 91%;
+    --card: 114 17% 11%;
+    --card-foreground: 92 35% 89%;
+    --popover: 114 17% 11%;
+    --popover-foreground: 92 35% 89%;
 
-    --primary: 15 54% 63%;
-    --primary-foreground: 30 11% 11%;
-    --secondary: 30 11% 18%;
-    --secondary-foreground: 37 39% 91%;
-    --muted: 30 11% 18%;
-    --muted-foreground: 33 11% 62%;
-    --accent: 30 12% 20%;
-    --accent-foreground: 37 39% 91%;
+    --primary: 101 42% 56%;
+    --primary-foreground: 111 17% 8%;
+    --secondary: 112 20% 16%;
+    --secondary-foreground: 92 35% 89%;
+    --muted: 112 20% 16%;
+    --muted-foreground: 96 14% 62%;
+    --accent: 101 26% 16%;
+    --accent-foreground: 92 35% 89%;
 
-    --destructive: 350 52% 61%;
-    --destructive-foreground: 30 11% 11%;
-    --success: 127 23% 64%;
+    --destructive: 11 67% 63%;
+    --destructive-foreground: 111 17% 8%;
+    --success: 103 44% 63%;
 
-    --border: 30 12% 20%;
-    --input: 30 12% 24%;
-    --ring: 15 54% 63%;
+    --border: 109 19% 18%;
+    --input: 108 19% 21%;
+    --ring: 101 42% 56%;
     --shadow: 0 0% 0%;
 
-    --key-white: 37 42% 93%;
-    --key-white-pressed: 36 27% 80%;
-    --key-black: 30 13% 9%;
-    --key-black-pressed: 28 13% 20%;
-    --piano-body: 27 12% 15%;
+    --key-white: 86 39% 93%;
+    --key-white-pressed: 92 26% 79%;
+    --key-black: 108 17% 6%;
+    --key-black-pressed: 95 22% 15%;
+    --piano-body: 109 18% 12%;
 
-    --hand-right: 210 37% 66%;
-    --hand-left: 126 21% 65%;
-    --hand-auto: 269 17% 66%;
-    --note-ink: 30 11% 11%;
+    --hand-right: 206 58% 68%;
+    --hand-left: 41 68% 65%;
+    --hand-auto: 266 38% 74%;
+    --note-ink: 111 17% 8%;
+    --sun: 48 60% 40%;
   }
 }
 
@@ -106,10 +110,10 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
-    /* A faint warm wash so large areas don't feel flat. */
+    /* Faint sunlight and grass so large areas don't feel flat. */
     background-image:
-      radial-gradient(ellipse 80% 50% at 10% -10%, hsl(var(--primary) / 0.07), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 100% 0%, hsl(var(--hand-right) / 0.06), transparent 60%);
+      radial-gradient(ellipse 70% 45% at 90% -10%, hsl(var(--sun) / 0.18), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 0% 0%, hsl(var(--primary) / 0.08), transparent 60%);
     background-attachment: fixed;
     transition:
       background-color 250ms ease,
