@@ -3,8 +3,11 @@ import { piano } from "@/audio/engine";
 import type { KeyMark } from "@/features/keyboard/PianoKeyboard";
 import { noteBus } from "@/input/noteBus";
 import type { Hand, Song } from "@/music/song";
+import { fitTwoHand, reachableNotes, shortcutLabels } from "@/music/keymap";
 import { midiToName } from "@/music/theory";
+import { currentMapping, useKeyMapping, useSettings } from "@/stores/settings";
 import type { FallingNotesHandle } from "./FallingNotes";
+import { resolveKeyboardPress } from "./reach";
 import { PracticeSession, type PracticeMode, type SessionResults } from "./session";
 
 export type PracticeStatus = "ready" | "playing" | "paused" | "finished";
@@ -65,8 +68,15 @@ export const usePractice = (
       else next.set(midi, { tone: "wrong" });
     }
     const pct = Math.round(s.progress * 200) / 2;
+    const reach = reachableNotes(currentMapping());
     const waitingFor = s.isWaiting
-      ? s.currentTargets.map((n) => midiToName(n.midi) + (n.finger ? ` (finger ${n.finger})` : "")).join(" + ")
+      ? s.currentTargets
+          .map((n) => {
+            const name = midiToName(n.midi);
+            const anyOctave = reach.has(n.midi) ? "" : ` (any ${name.replace(/-?\d+$/, "")})`;
+            return name + (n.finger ? ` (finger ${n.finger})` : "") + anyOctave;
+          })
+          .join(" + ")
       : "";
     const bar = Math.min(s.song.bars, Math.max(1, Math.floor(s.time / s.song.beatsPerBar) + 1));
     const text = waitingFor ? `Play ${waitingFor}` : s.time < s.startBeat ? "Get ready…" : `Bar ${bar} of ${s.song.bars}`;
@@ -105,6 +115,13 @@ export const usePractice = (
   }, [newSession]);
 
   useEffect(() => sessionRef.current?.setTempo(tempo), [tempo]);
+
+  // Place the laptop-keyboard sections where this song's hands play.
+  const setTwoHandOctaves = useSettings((st) => st.setTwoHandOctaves);
+  useEffect(() => setTwoHandOctaves(fitTwoHand(song.notes, hands)), [song, hands, setTwoHandOctaves]);
+  const mapping = useKeyMapping();
+  const showShortcuts = useSettings((st) => st.showShortcuts);
+  const shortcuts = useMemo(() => (showShortcuts ? shortcutLabels(mapping) : undefined), [showShortcuts, mapping]);
 
   // Stop sound when unmounting.
   useEffect(() => () => piano.stopAll(), []);
@@ -159,7 +176,9 @@ export const usePractice = (
       noteBus.subscribe((e) => {
         const s = sessionRef.current;
         if (e.type !== "on" || !s || statusRef.current !== "playing") return;
-        if (s.press(e.midi) === "wrong") wrongFlashes.current.set(e.midi, performance.now() + WRONG_FLASH_MS);
+        // Laptop keys can't reach every note; a key with the same note name stands in.
+        const midi = e.source === "keyboard" ? resolveKeyboardPress(s.pendingNow, e.midi, reachableNotes(currentMapping())) : e.midi;
+        if (s.press(midi) === "wrong") wrongFlashes.current.set(e.midi, performance.now() + WRONG_FLASH_MS);
       }),
     [],
   );
@@ -186,5 +205,5 @@ export const usePractice = (
     };
   }, [togglePlay, pause]);
 
-  return { status, results, marks, progress, hint, canvasRef, start, togglePlay, restart };
+  return { status, results, marks, progress, hint, canvasRef, shortcuts, start, togglePlay, restart };
 };

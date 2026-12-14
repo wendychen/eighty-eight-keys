@@ -29,7 +29,7 @@ export const LESSONS: Lesson[] = [
         title: "Every C sits just left of two black keys",
         body: [
           "The white key just to the left of each group of two black keys is called C.",
-          "The C nearest the middle of the piano is middle C. On your computer keyboard it's the A key.",
+          "The C nearest the middle of the piano is middle C. On your computer keyboard it's the {key:C4} key.",
         ],
         highlight: ["C3", "C4", "C5"],
       },

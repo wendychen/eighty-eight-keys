@@ -130,6 +130,13 @@ export class PracticeSession {
     );
   }
 
+  /** Notes a key press right now could count for (wait: the group waited on; play: inside the hit window). */
+  get pendingNow(): TrackedNote[] {
+    if (this.options.mode === "wait") return this.currentTargets;
+    const windowBeats = HIT_WINDOW_SECONDS / this.secondsPerBeat;
+    return this.notes.filter((n) => n.user && n.status === "pending" && Math.abs(n.start - this.time) <= windowBeats);
+  }
+
   /** Accompaniment notes sounding right now. */
   get soundingAuto(): TrackedNote[] {
     return this.notes.filter((n) => !n.user && n.start <= this.time && this.time < n.start + n.duration);

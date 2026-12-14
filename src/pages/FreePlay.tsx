@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PianoKeyboard } from "@/features/keyboard/PianoKeyboard";
 import { useActiveNotes } from "@/input/useActiveNotes";
-import { labelsForOctave, MAX_BASE_OCTAVE, MIN_BASE_OCTAVE } from "@/music/keymap";
+import { cOf, MAX_OCTAVE, MIN_OCTAVE, shortcutLabels, type LayoutId } from "@/music/keymap";
 import { detectChord, midiToName, nameToMidi, PIANO_MAX, PIANO_MIN } from "@/music/theory";
-import { useSettings } from "@/stores/settings";
+import { useKeyMapping, useSettings, type OctaveSection } from "@/stores/settings";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -25,18 +25,19 @@ const FreePlay = () => {
   const active = useActiveNotes();
   const [rangeId, setRangeId] = useState<RangeId>(defaultRange);
   const { low, high } = RANGES[rangeId];
-  const { baseOctave, shiftOctave, showNoteNames, setShowNoteNames, showShortcuts, setShowShortcuts, sustain, setSustain } =
-    useSettings();
-  const shortcuts = useMemo(() => (showShortcuts ? labelsForOctave(baseOctave) : undefined), [showShortcuts, baseOctave]);
+  const { showNoteNames, setShowNoteNames, showShortcuts, setShowShortcuts, sustain, setSustain, setLayout } = useSettings();
+  const mapping = useKeyMapping();
+  const shortcuts = useMemo(() => (showShortcuts ? shortcutLabels(mapping) : undefined), [showShortcuts, mapping]);
+  const lowestMapped = mapping.layout === "one-row" ? cOf(mapping.baseOctave) - 12 : cOf(mapping.leftOctave);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Keep the keys you can reach from the computer keyboard in view.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el || el.scrollWidth <= el.clientWidth) return;
-    const key = el.querySelector<HTMLElement>(`[data-midi="${(baseOctave + 1) * 12}"]`);
-    if (key) el.scrollTo({ left: key.offsetLeft - el.clientWidth / 2 + 120, behavior: "smooth" });
-  }, [baseOctave, rangeId]);
+    const key = el.querySelector<HTMLElement>(`[data-midi="${lowestMapped}"]`);
+    if (key) el.scrollTo({ left: key.offsetLeft - 40, behavior: "smooth" });
+  }, [lowestMapped, rangeId]);
 
   const playing = [...active].sort((a, b) => a - b);
   const chord = detectChord(active);
@@ -78,33 +79,30 @@ const FreePlay = () => {
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[auto_auto_1fr] md:items-center">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Octave down"
-            disabled={baseOctave <= MIN_BASE_OCTAVE}
-            onClick={() => shiftOctave(-1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <div className="min-w-28 text-center text-sm">
-            <div className="font-medium">Keys start at C{baseOctave}</div>
-            <div className="text-xs text-muted-foreground">
-              <Kbd>-</Kbd> / <Kbd>=</Kbd> to shift
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Octave up"
-            disabled={baseOctave >= MAX_BASE_OCTAVE}
-            onClick={() => shiftOctave(1)}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <ToggleGroup
+          type="single"
+          value={mapping.layout}
+          onValueChange={(v) => v && setLayout(v as LayoutId)}
+          className="rounded-full border p-1"
+          aria-label="Computer keyboard layout"
+        >
+          <ToggleGroupItem value="two-hand" className="h-8 rounded-full px-3 text-xs">
+            Two-hand layout
+          </ToggleGroupItem>
+          <ToggleGroupItem value="one-row" className="h-8 rounded-full px-3 text-xs">
+            One-row layout
+          </ToggleGroupItem>
+        </ToggleGroup>
+
+        {mapping.layout === "two-hand" ? (
+          <>
+            <OctaveStepper section="left" label="Left hand (Z row)" octave={mapping.leftOctave} keys={["←", "→"]} />
+            <OctaveStepper section="right" label="Right hand (Q row)" octave={mapping.rightOctave} keys={["↓", "↑"]} />
+          </>
+        ) : (
+          <OctaveStepper section="base" label="Home row" octave={mapping.baseOctave} keys={["-", "="]} />
+        )}
 
         <Button
           variant={sustain ? "default" : "outline"}
@@ -116,7 +114,7 @@ const FreePlay = () => {
           Sustain pedal <Kbd className="ml-2">Space</Kbd>
         </Button>
 
-        <div className="flex flex-wrap items-center gap-5 md:justify-end">
+        <div className="flex flex-wrap items-center gap-5 lg:ml-auto">
           <ToggleRow id="names" label="Note names" checked={showNoteNames} onChange={setShowNoteNames} />
           <ToggleRow id="shortcuts" label="Keyboard letters" checked={showShortcuts} onChange={setShowShortcuts} />
         </div>
@@ -142,7 +140,7 @@ const NowPlaying = ({ notes, chord }: { notes: number[]; chord?: string }) => {
   return (
     <div className="flex min-h-16 items-center gap-4 rounded-2xl border bg-card px-5 py-3 shadow-soft" aria-live="polite">
       {shown.notes.length === 0 ? (
-        <p className="text-muted-foreground">Press a key to start. Try A S D F G on your keyboard.</p>
+        <p className="text-muted-foreground">Press a key to start. The letters on the keys show which computer key plays each note.</p>
       ) : (
         <>
           {shown.chord && <span className="font-display text-3xl font-semibold text-primary">{shown.chord}</span>}
@@ -172,25 +170,86 @@ const Kbd = ({ children, className }: { children: React.ReactNode; className?: s
   <kbd className={cn("rounded border border-b-2 bg-secondary px-1.5 py-0.5 font-mono text-[11px]", className)}>{children}</kbd>
 );
 
-const ShortcutGuide = () => (
-  <details className="rounded-2xl border bg-card px-5 py-4 text-sm shadow-soft">
-    <summary className="cursor-pointer font-medium">How the computer keyboard maps to the piano</summary>
-    <div className="mt-3 space-y-1 font-mono text-muted-foreground">
-      <p>
-        <span className="inline-block w-28 font-sans">Black keys</span> W E · T Y U · O P
-      </p>
-      <p>
-        <span className="inline-block w-28 font-sans">White keys</span> A S D F G H J K L ; '
-      </p>
-      <p>
-        <span className="inline-block w-28 font-sans">Octave below</span> Z X C V B N M
-      </p>
+const OctaveStepper = ({
+  section,
+  label,
+  octave,
+  keys,
+}: {
+  section: OctaveSection;
+  label: string;
+  octave: number;
+  keys: [string, string];
+}) => {
+  const shiftOctave = useSettings((s) => s.shiftOctave);
+  return (
+    <div className="flex items-center gap-2">
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={`${label}: octave down`}
+        disabled={octave <= MIN_OCTAVE}
+        onClick={() => shiftOctave(section, -1)}
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+      <div className="min-w-32 text-center text-sm">
+        <div className="font-medium">
+          {label}: C{octave}
+        </div>
+        <div className="text-xs text-muted-foreground">
+          <Kbd>{keys[0]}</Kbd> / <Kbd>{keys[1]}</Kbd> to shift
+        </div>
+      </div>
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={`${label}: octave up`}
+        disabled={octave >= MAX_OCTAVE}
+        onClick={() => shiftOctave(section, 1)}
+      >
+        <ChevronRight className="h-4 w-4" />
+      </Button>
     </div>
-    <p className="mt-3 text-muted-foreground">
-      Keys follow their physical position, so this works on any keyboard layout. Plug in a MIDI keyboard and turn
-      on MIDI at the top of the page to play the real thing.
-    </p>
-  </details>
+  );
+};
+
+const GuideRow = ({ label, keys }: { label: string; keys: string }) => (
+  <p>
+    <span className="inline-block w-40 font-sans">{label}</span> {keys}
+  </p>
 );
+
+const ShortcutGuide = () => {
+  const layout = useSettings((s) => s.layout);
+  return (
+    <details className="rounded-2xl border bg-card px-5 py-4 text-sm shadow-soft">
+      <summary className="cursor-pointer font-medium">How the computer keyboard maps to the piano</summary>
+      <div className="mt-3 space-y-1 font-mono text-muted-foreground">
+        {layout === "two-hand" ? (
+          <>
+            <GuideRow label="Right hand, black" keys="2 3 · 5 6 7 · 9 0 · =" />
+            <GuideRow label="Right hand, white" keys="Q W E R T Y U I O P [ ]" />
+            <GuideRow label="Left hand, black" keys="S D · G H J · L ;" />
+            <GuideRow label="Left hand, white" keys="Z X C V B N M , . /" />
+          </>
+        ) : (
+          <>
+            <GuideRow label="Black keys" keys="W E · T Y U · O P" />
+            <GuideRow label="White keys" keys="A S D F G H J K L ; '" />
+            <GuideRow label="Octave below" keys="Z X C V B N M" />
+          </>
+        )}
+      </div>
+      <p className="mt-3 text-muted-foreground">
+        {layout === "two-hand"
+          ? "Each hand has its own section and octave, so you can play both at once. When you open a song, the sections move to where that song's notes are, and if a note is still out of reach, the same note in any octave counts."
+          : "One piano-shaped row, handy for melodies with one hand."}{" "}
+        Keys follow their physical position, so this works on any keyboard layout. Plug in a MIDI keyboard and turn on
+        MIDI at the top of the page to play the real thing.
+      </p>
+    </details>
+  );
+};
 
 export default FreePlay;

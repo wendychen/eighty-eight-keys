@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { piano } from "@/audio/engine";
-import { CONTROL_KEYS, midiForCode } from "@/music/keymap";
-import { useSettings } from "@/stores/settings";
+import { CONTROL_KEYS, noteForCode } from "@/music/keymap";
+import { currentMapping, useSettings, type OctaveSection } from "@/stores/settings";
 import { noteBus } from "./noteBus";
 import { useMidiInput } from "./useMidiInput";
 
@@ -9,7 +9,23 @@ const KEYBOARD_VELOCITY = 0.75;
 
 const isTypingTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+  (target.isContentEditable ||
+    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+    // Arrow keys belong to focused sliders, menus and option lists.
+    Boolean(target.closest('[role="slider"], [role="listbox"], [role="menu"], [role="combobox"]')));
+
+const octaveShiftFor = (code: string, layout: string): { section: OctaveSection; delta: number } | undefined => {
+  if (layout === "one-row") {
+    if (code === CONTROL_KEYS.octaveDown) return { section: "base", delta: -1 };
+    if (code === CONTROL_KEYS.octaveUp) return { section: "base", delta: 1 };
+    return undefined;
+  }
+  if (code === CONTROL_KEYS.leftDown) return { section: "left", delta: -1 };
+  if (code === CONTROL_KEYS.leftUp) return { section: "left", delta: 1 };
+  if (code === CONTROL_KEYS.rightDown) return { section: "right", delta: -1 };
+  if (code === CONTROL_KEYS.rightUp) return { section: "right", delta: 1 };
+  return undefined;
+};
 
 /**
  * App-wide input wiring, mounted once:
@@ -63,13 +79,14 @@ export const InputProvider = () => {
         if (!e.repeat) settings.setSustain(true);
         return;
       }
-      if (e.code === CONTROL_KEYS.octaveDown || e.code === CONTROL_KEYS.octaveUp) {
+      const shift = octaveShiftFor(e.code, settings.layout);
+      if (shift) {
         e.preventDefault();
-        if (!e.repeat) settings.shiftOctave(e.code === CONTROL_KEYS.octaveUp ? 1 : -1);
+        if (!e.repeat) settings.shiftOctave(shift.section, shift.delta);
         return;
       }
 
-      const midi = midiForCode(e.code, settings.baseOctave);
+      const midi = noteForCode(e.code, currentMapping());
       if (midi === undefined) return;
       e.preventDefault();
       if (e.repeat || down.has(e.code)) return;

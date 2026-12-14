@@ -10,11 +10,11 @@ import { practiceRange } from "@/features/practice/range";
 import { usePractice } from "@/features/practice/usePractice";
 import { noteBus } from "@/input/noteBus";
 import { useActiveNotes } from "@/input/useActiveNotes";
-import { labelsForOctave } from "@/music/keymap";
+import { shortcutLabels } from "@/music/keymap";
 import { buildSong } from "@/music/song";
 import { nameToMidi, snapRangeToWhiteKeys } from "@/music/theory";
 import { useProgress } from "@/stores/progress";
-import { useSettings } from "@/stores/settings";
+import { useKeyMapping, useSettings } from "@/stores/settings";
 import { StarRating } from "@/components/StarRating";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -40,6 +40,9 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
   const isLast = index === lesson.steps.length - 1;
 
   useEffect(() => touch("lesson", lesson.id), [touch, lesson.id]);
+  // Lessons describe keys from middle C, so start from the default placement (left C3, right C4).
+  const setTwoHandOctaves = useSettings((s) => s.setTwoHandOctaves);
+  useEffect(() => setTwoHandOctaves({ leftOctave: 3, rightOctave: 4 }), [setTwoHandOctaves, lesson.id]);
 
   const next = useCallback(() => {
     if (isLast) {
@@ -135,9 +138,9 @@ const StepView = ({ step, lessonId, index, onDone }: StepProps<LessonStep> & { l
 /** Keyboard for read / find / chord steps, with computer-key labels if enabled. */
 const LessonKeyboard = ({ range = DEFAULT_RANGE, marks }: { range?: [string, string]; marks?: ReadonlyMap<number, KeyMark> }) => {
   const active = useActiveNotes();
-  const baseOctave = useSettings((s) => s.baseOctave);
+  const mapping = useKeyMapping();
   const showShortcuts = useSettings((s) => s.showShortcuts);
-  const shortcuts = useMemo(() => (showShortcuts ? labelsForOctave(baseOctave) : undefined), [showShortcuts, baseOctave]);
+  const shortcuts = useMemo(() => (showShortcuts ? shortcutLabels(mapping) : undefined), [showShortcuts, mapping]);
   const [low, high] = snapRangeToWhiteKeys(nameToMidi(range[0]), nameToMidi(range[1]));
   return (
     <div className="overflow-x-auto rounded-2xl bg-piano-body p-3 shadow-lifted">
@@ -169,8 +172,24 @@ const Prompt = ({ children, done }: { children: React.ReactNode; done?: boolean 
   </div>
 );
 
+/** Replaces "{key:C4}" with the computer key that plays C4 in the current layout. */
+const useKeyText = () => {
+  const mapping = useKeyMapping();
+  return useCallback(
+    (text: string) => {
+      const labels = shortcutLabels(mapping);
+      return text.replace(/\{key:([A-G][#b]?-?\d)\}/g, (_, note: string) => {
+        const label = labels.get(nameToMidi(note));
+        return label ? `“${label}”` : "(not on your keyboard right now)";
+      });
+    },
+    [mapping],
+  );
+};
+
 const ReadView = ({ step, onDone }: StepProps<ReadStep>) => {
   useEffect(onDone, [onDone]);
+  const keyText = useKeyText();
   const marks = useMemo(
     () => new Map((step.highlight ?? []).map((n) => [nameToMidi(n), { tone: "right" as const }])),
     [step.highlight],
@@ -182,7 +201,7 @@ const ReadView = ({ step, onDone }: StepProps<ReadStep>) => {
         <div className="mt-3 space-y-3 text-muted-foreground">
           {step.body.map((p, i) => (
             <p key={i} className="leading-relaxed">
-              {p}
+              {keyText(p)}
             </p>
           ))}
         </div>
@@ -332,7 +351,7 @@ const PlayView = ({ step, onDone, songId }: StepProps<PlayStep> & { songId: stri
   );
   const [low, high] = useMemo(() => practiceRange(song), [song]);
   const mode = step.mode ?? "wait";
-  const { status, results, marks, hint, canvasRef, start, restart } = usePractice(
+  const { status, results, marks, hint, canvasRef, shortcuts, start, restart } = usePractice(
     song,
     { mode, hands: step.hands ?? ["R"], tempo: 1, metronome: mode === "play" },
     (r) => {
@@ -353,6 +372,7 @@ const PlayView = ({ step, onDone, songId }: StepProps<PlayStep> & { songId: stri
         low={low}
         high={high}
         marks={marks}
+        shortcuts={shortcuts}
         canvasRef={canvasRef}
         className="h-[420px]"
         overlay={

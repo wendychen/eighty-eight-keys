@@ -57,7 +57,7 @@ const PracticeView = ({ song }: { song: Song }) => {
     [loopPhrase, song.bars],
   );
 
-  const { status, results, marks, progress, hint, canvasRef, start, togglePlay, restart } = usePractice(
+  const { status, results, marks, progress, hint, canvasRef, shortcuts, start, togglePlay, restart } = usePractice(
     song,
     { mode, hands: HAND_LIST[hands], tempo, metronome, loop },
     (r) => {
@@ -129,6 +129,7 @@ const PracticeView = ({ song }: { song: Song }) => {
         low={low}
         high={high}
         marks={marks}
+        shortcuts={shortcuts}
         canvasRef={canvasRef}
         className="h-[max(400px,calc(100dvh-17rem))]"
         overlay={

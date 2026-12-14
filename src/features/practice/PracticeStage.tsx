@@ -9,6 +9,7 @@ export const PracticeStage = ({
   low,
   high,
   marks,
+  shortcuts,
   canvasRef,
   overlay,
   className,
@@ -16,6 +17,7 @@ export const PracticeStage = ({
   low: number;
   high: number;
   marks: ReadonlyMap<number, KeyMark>;
+  shortcuts?: ReadonlyMap<number, string>;
   canvasRef: RefObject<FallingNotesHandle>;
   overlay?: ReactNode;
   className?: string;
@@ -35,6 +37,7 @@ export const PracticeStage = ({
             high={high}
             active={active}
             marks={marks}
+            shortcuts={shortcuts}
             noteNames="c-only"
             minWhiteKeyWidth={30}
             className="h-40 sm:h-48"
