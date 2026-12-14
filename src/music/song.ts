@@ -2,6 +2,7 @@ import { nameToMidi, PIANO_MAX, PIANO_MIN } from "./theory";
 
 export type Hand = "R" | "L";
 export type Difficulty = "beginner" | "easy" | "intermediate" | "hard";
+export type Genre = "classical" | "rock" | "traditional" | "study";
 
 export interface SongNote {
   midi: number;
@@ -38,6 +39,7 @@ interface SongMeta {
   /** Beats per bar. */
   beatsPerBar: number;
   description: string;
+  genre: Genre;
   source?: ScoreSource;
 }
 

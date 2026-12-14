@@ -8,6 +8,16 @@ import mountainKingData from "../data/hall-of-the-mountain-king.json";
 import minuetData from "../data/minuet-in-g.json";
 import moonlightData from "../data/moonlight-sonata.json";
 import preludeData from "../data/prelude-in-c.json";
+import adesteData from "../data/o-come-all-ye-faithful.json";
+import amazingGraceData from "../data/amazing-grace.json";
+import arabesqueData from "../data/arabesque-1.json";
+import chopinAMajorData from "../data/chopin-prelude-a-major.json";
+import chopinEMinorData from "../data/chopin-prelude-e-minor.json";
+import clairDeLuneData from "../data/clair-de-lune.json";
+import entertainerData from "../data/the-entertainer.json";
+import mapleLeafData from "../data/maple-leaf-rag.json";
+import minuteWaltzData from "../data/minute-waltz.json";
+import turcaData from "../data/rondo-alla-turca.json";
 
 /**
  * Complete pieces converted note-for-note from Mutopia Project editions
@@ -28,6 +38,7 @@ export const minuetInG: SongSource = {
   id: "minuet-in-g",
   title: "Minuet in G",
   composer: "Christian Petzold (attr. J. S. Bach)",
+  genre: "classical",
   difficulty: "intermediate",
   bpm: 116,
   beatsPerBar: 3,
@@ -40,6 +51,7 @@ export const furElise: SongSource = {
   id: "fur-elise",
   title: "Für Elise",
   composer: "Ludwig van Beethoven",
+  genre: "classical",
   difficulty: "intermediate",
   // One beat = one eighth note.
   bpm: 132,
@@ -53,6 +65,7 @@ export const greensleeves: SongSource = {
   id: "greensleeves",
   title: "Greensleeves",
   composer: "Traditional (English)",
+  genre: "traditional",
   difficulty: "intermediate",
   bpm: 108,
   beatsPerBar: 3,
@@ -65,6 +78,7 @@ export const canonInD: SongSource = {
   id: "canon-in-d",
   title: "Canon in D",
   composer: "Johann Pachelbel",
+  genre: "classical",
   difficulty: "hard",
   bpm: 60,
   beatsPerBar: 4,
@@ -78,6 +92,7 @@ export const gymnopedie: SongSource = {
   id: "gymnopedie-1",
   title: "Gymnopédie No. 1",
   composer: "Erik Satie",
+  genre: "classical",
   difficulty: "intermediate",
   bpm: 66,
   beatsPerBar: 3,
@@ -90,6 +105,7 @@ export const moonlight: SongSource = {
   id: "moonlight-sonata",
   title: "Moonlight Sonata (1st movement)",
   composer: "Ludwig van Beethoven",
+  genre: "classical",
   difficulty: "intermediate",
   bpm: 96,
   beatsPerBar: 4,
@@ -102,6 +118,7 @@ export const brahmsLullaby: SongSource = {
   id: "brahms-lullaby",
   title: "Lullaby (Wiegenlied)",
   composer: "Johannes Brahms",
+  genre: "classical",
   difficulty: "intermediate",
   bpm: 72,
   beatsPerBar: 3,
@@ -114,6 +131,7 @@ export const mountainKing: SongSource = {
   id: "hall-of-the-mountain-king",
   title: "In the Hall of the Mountain King",
   composer: "Edvard Grieg",
+  genre: "classical",
   difficulty: "hard",
   bpm: 138,
   beatsPerBar: 4,
@@ -127,10 +145,142 @@ export const preludeInC: SongSource = {
   id: "prelude-in-c",
   title: "Prelude in C",
   composer: "Johann Sebastian Bach",
+  genre: "classical",
   difficulty: "intermediate",
   bpm: 66,
   beatsPerBar: 4,
   description: "The complete prelude from the Well-Tempered Clavier, Book I. One pattern, 35 bars of changing chords.",
   source: mutopia(5, "Public domain"),
   data: data(preludeData),
+};
+
+export const entertainer: SongSource = {
+  id: "the-entertainer",
+  title: "The Entertainer",
+  composer: "Scott Joplin",
+  genre: "classical",
+  difficulty: "intermediate",
+  bpm: 76,
+  beatsPerBar: 2,
+  description: "Joplin's famous rag, every strain with its repeats. Steady oom-pah left hand, syncopated melody on top: \u201cnot fast\u201d, as Joplin wrote.",
+  source: mutopia(263, "Public domain", "Reproduction of the original 1902 edition"),
+  data: data(entertainerData),
+};
+
+export const mapleLeafRag: SongSource = {
+  id: "maple-leaf-rag",
+  title: "Maple Leaf Rag",
+  composer: "Scott Joplin",
+  genre: "classical",
+  difficulty: "hard",
+  bpm: 80,
+  beatsPerBar: 2,
+  description: "The rag that started a craze: four strains of leaping left hand and snapping syncopation, complete with repeats.",
+  source: mutopia(23, "Public domain", "Reproduction of the original 1899 edition"),
+  data: data(mapleLeafData),
+};
+
+export const rondoAllaTurca: SongSource = {
+  id: "rondo-alla-turca",
+  title: "Rondo alla Turca (Turkish March)",
+  composer: "Wolfgang Amadeus Mozart",
+  genre: "classical",
+  difficulty: "hard",
+  bpm: 108,
+  beatsPerBar: 2,
+  description: "Mozart imitating a Janissary band: racing sixteenths and crashing broken chords. Every section once, without the repeats.",
+  source: mutopia(108, "Public domain", "Sonata K. 331, third movement"),
+  data: data(turcaData),
+};
+
+export const minuteWaltz: SongSource = {
+  id: "minute-waltz",
+  title: "Minute Waltz",
+  composer: "Frédéric Chopin",
+  genre: "classical",
+  difficulty: "hard",
+  bpm: 120,
+  beatsPerBar: 3,
+  description: "A little dog chasing its tail: a whirling right hand over a light waltz bass. Nobody plays it in a minute; take your time.",
+  source: mutopia(483, "Public domain", "Waltz Op. 64 No. 1, Edition Peters"),
+  data: data(minuteWaltzData),
+};
+
+export const clairDeLune: SongSource = {
+  id: "clair-de-lune",
+  title: "Clair de Lune",
+  composer: "Claude Debussy",
+  genre: "classical",
+  difficulty: "hard",
+  // One beat = one eighth note (9/8).
+  bpm: 120,
+  beatsPerBar: 9,
+  description: "Moonlight in sound: soft chords drifting over each other, then the rippling middle section. The whole piece.",
+  source: mutopia(1778, "Public domain", "Suite bergamasque, E. Fromont 1905"),
+  data: data(clairDeLuneData),
+};
+
+export const arabesque: SongSource = {
+  id: "arabesque-1",
+  title: "Arabesque No. 1",
+  composer: "Claude Debussy",
+  genre: "classical",
+  difficulty: "hard",
+  bpm: 72,
+  beatsPerBar: 4,
+  description: "Flowing triplets passed between the hands like a ribbon. Young Debussy at his most graceful.",
+  source: mutopia(1777, "Public domain", "Durand et Fils 1904"),
+  data: data(arabesqueData),
+};
+
+export const chopinPreludeEMinor: SongSource = {
+  id: "chopin-prelude-e-minor",
+  title: "Prelude in E minor, Op. 28 No. 4",
+  composer: "Frédéric Chopin",
+  genre: "classical",
+  difficulty: "intermediate",
+  bpm: 60,
+  beatsPerBar: 4,
+  description: "A slow, aching melody over left-hand chords that slip down one note at a time. Played at Chopin's own funeral.",
+  source: mutopia(468, "Public domain", "Peters 1879"),
+  data: data(chopinEMinorData),
+};
+
+export const chopinPreludeAMajor: SongSource = {
+  id: "chopin-prelude-a-major",
+  title: "Prelude in A major, Op. 28 No. 7",
+  composer: "Frédéric Chopin",
+  genre: "classical",
+  difficulty: "easy",
+  bpm: 72,
+  beatsPerBar: 3,
+  description: "Sixteen bars, one gentle mazurka rhythm. The perfect first Chopin.",
+  source: mutopia(470, "Public domain", "Edition Peters"),
+  data: data(chopinAMajorData),
+};
+
+export const amazingGrace: SongSource = {
+  id: "amazing-grace",
+  title: "Amazing Grace",
+  composer: "Traditional (tune: New Britain, 1831)",
+  genre: "traditional",
+  difficulty: "easy",
+  bpm: 80,
+  beatsPerBar: 3,
+  description: "The hymn in four-part harmony: melody and alto in the right hand, tenor and bass in the left.",
+  source: mutopia(1283, "Public domain", "Hymn harmonisation via cyberhymnal.org"),
+  data: data(amazingGraceData),
+};
+
+export const oComeAllYeFaithful: SongSource = {
+  id: "o-come-all-ye-faithful",
+  title: "O Come, All Ye Faithful",
+  composer: "John Francis Wade",
+  genre: "traditional",
+  difficulty: "easy",
+  bpm: 92,
+  beatsPerBar: 4,
+  description: "Adeste Fideles in four-part harmony, with that big climbing last line.",
+  source: mutopia(1220, "Public domain", "Hymn harmonisation via cyberhymnal.org"),
+  data: data(adesteData),
 };

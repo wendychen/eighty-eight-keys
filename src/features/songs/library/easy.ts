@@ -4,6 +4,7 @@ export const jingleBells: SongSource = {
   id: "jingle-bells",
   title: "Jingle Bells",
   composer: "James Lord Pierpont",
+  genre: "traditional",
   difficulty: "easy",
   bpm: 112,
   beatsPerBar: 4,

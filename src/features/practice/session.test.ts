@@ -7,7 +7,7 @@ const song = buildSong({
   id: "test",
   title: "Test",
   composer: "",
-  difficulty: "beginner",
+  difficulty: "beginner", genre: "study",
   bpm: 60,
   beatsPerBar: 2,
   description: "",

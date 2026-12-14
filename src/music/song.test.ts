@@ -40,7 +40,7 @@ describe("song notation", () => {
 
   it("computes song metadata", () => {
     const song = buildSong({
-      id: "t", title: "t", composer: "t", difficulty: "beginner", bpm: 60, beatsPerBar: 4, description: "",
+      id: "t", title: "t", composer: "t", difficulty: "beginner", genre: "study", bpm: 60, beatsPerBar: 4, description: "",
       right: "E4/4 | G4/2 r/2 |", left: "C3/4 | C3/2 r/2 |",
     });
     expect(song.length).toBe(6);
@@ -57,7 +57,7 @@ describe("song library", () => {
   });
 
   it("rejects hands of different lengths", () => {
-    const base = { id: "t", title: "t", composer: "t", difficulty: "beginner" as const, bpm: 60, beatsPerBar: 4, description: "" };
+    const base = { id: "t", title: "t", composer: "t", difficulty: "beginner" as const, genre: "study" as const, bpm: 60, beatsPerBar: 4, description: "" };
     expect(() => buildSong({ ...base, right: "C4/4 |", left: "C3/2 |" })).toThrow(/left hand lasts 2/);
   });
 

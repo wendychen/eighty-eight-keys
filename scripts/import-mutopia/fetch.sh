@@ -16,4 +16,14 @@ get minuet       $F/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04.mid
 get moonlight    $F/BeethovenLv/O27/moonlight/moonlight-mids.zip && unz moonlight
 get brahms       $F/BrahmsJ/O49/Wiegenlied/Wiegenlied-mids.zip && unz brahms
 get canon3       $F/PachelbelJ/Canon_per_3_Violini_e_Basso/Canon_per_3_Violini_e_Basso-mids.zip && unz canon3
+get entertainer  $F/JoplinS/entertainer/entertainer.mid
+get maple        $F/JoplinS/maple/maple.mid
+get turca        $F/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca.mid
+get minute       $F/ChopinFF/O64/chopin_valse_op64_no1/chopin_valse_op64_no1.mid
+get clair        $F/DebussyC/L75/debussy_Ste_Bergamesq_Clair/debussy_Ste_Bergamesq_Clair.mid
+get arabesque    $F/DebussyC/L66/debussy_Arabesque_1/debussy_Arabesque_1.mid
+get chopin4      $F/ChopinFF/O28/Chop-28-4/Chop-28-4.mid
+get chopin7      $F/ChopinFF/O28/Chop-28-7/Chop-28-7.mid
+get amazing      $F/Anonymous/new_britain/new_britain.mid
+get adeste       $F/WadeJF/adeste_fideles/adeste_fideles.mid
 echo "Downloaded to $DIR"

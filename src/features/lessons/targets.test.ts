@@ -31,7 +31,7 @@ describe("curriculum", () => {
           expect(
             () =>
               buildSong({
-                id: where, title: "", composer: "", difficulty: "beginner", description: "",
+                id: where, title: "", composer: "", difficulty: "beginner", genre: "study", description: "",
                 bpm: step.bpm, beatsPerBar: step.beatsPerBar, right: step.right, left: step.left,
               }),
             where,

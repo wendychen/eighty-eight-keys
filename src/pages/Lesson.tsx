@@ -348,6 +348,7 @@ const PlayView = ({ step, onDone, songId }: StepProps<PlayStep> & { songId: stri
         title: "",
         composer: "",
         difficulty: "beginner",
+        genre: "study",
         description: "",
         bpm: step.bpm,
         beatsPerBar: step.beatsPerBar,

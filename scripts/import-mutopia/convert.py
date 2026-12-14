@@ -27,6 +27,20 @@ PIECES = {
     # Right hand: Brahms' piano part for the introduction, then the sung melody.
     "brahms-lullaby": dict(file="brahms/x/Wiegenlied.mid", R=["mel", ("upper", 0, 5.5)], L=["lower"], unit=1, pickup=0.5),
     "canon-in-d": dict(file="canon3/x/canon_per_3_violini_e_basso.mid", R=["violinI:"], L=["violoncello:"], unit=1),
+    # Repeats are already written out in this MIDI.
+    "the-entertainer": dict(file="entertainer/entertainer.mid", R=["up:"], L=["down:"], unit=1),
+    "maple-leaf-rag": dict(file="maple/maple.mid", R=["up:"], L=["down:"], unit=1, pickup=0.5),
+    # Sections are played once (the score's repeats have no alternate endings). Tracks are unnamed: use numbers.
+    "rondo-alla-turca": dict(file="turca/KV331_3_RondoAllaTurca.mid", R=["#1"], L=["#2"], unit=1, pickup=1),
+    "minute-waltz": dict(file="minute/chopin_valse_op64_no1.mid", R=["rh:"], L=["lh:"], unit=1),
+    # 9/8: one beat = one eighth note.
+    "clair-de-lune": dict(file="clair/debussy_Ste_Bergamesq_Clair.mid", R=["upper"], L=["lower"], unit=0.5),
+    "arabesque-1": dict(file="arabesque/debussy_Arabesque_1.mid", R=["upper"], L=["lower"], unit=1),
+    "chopin-prelude-e-minor": dict(file="chopin4/Chop-28-4.mid", R=["rh:"], L=["lh:"], unit=1, pickup=1),
+    "chopin-prelude-a-major": dict(file="chopin7/Chop-28-7.mid", R=["rh:"], L=["lh:"], unit=1, pickup=1),
+    # Hymns: soprano + alto in the right hand, tenor + bass in the left.
+    "amazing-grace": dict(file="amazing/new_britain.mid", R=["upper"], L=["lower"], unit=1, pickup=1),
+    "o-come-all-ye-faithful": dict(file="adeste/adeste_fideles.mid", R=["upper"], L=["lower"], unit=1, pickup=1),
 }
 
 def unfold(notes, segments):
@@ -48,7 +62,8 @@ def convert(base, pid, cfg):
     for hand in "RL":
         for spec in cfg[hand]:
             name, lo, hi = (spec, None, None) if isinstance(spec, str) else spec
-            hands[hand] += [{**n, "hand": hand} for n in by_name[name]["notes"]
+            track = m["tracks"][int(name[1:])] if name.startswith("#") else by_name[name]
+            hands[hand] += [{**n, "hand": hand} for n in track["notes"]
                             if (lo is None or n["start"] >= lo * Q) and (hi is None or n["start"] < hi * Q)]
     total = max(n["end"] for h in hands.values() for n in h)
 

@@ -34,14 +34,14 @@ export const followSections = (s: PracticeSession, starts: Starts): Starts => {
 
   const pendingOf = (hand: Hand) =>
     s.notes.filter((n) => n.user && n.hand === hand && n.status === "pending" && n.start <= horizon);
-  const immediateOf = (pending: TrackedNote[]) => {
-    if (pending.length === 0) return [];
-    const first = Math.min(...pending.map((n) => n.start));
-    return pending.filter((n) => n.start === first).map((n) => n.midi);
-  };
-
+  const onsetOf = (pending: TrackedNote[]) => (pending.length ? Math.min(...pending.map((n) => n.start)) : Infinity);
   const pending = { R: pendingOf("R"), L: pendingOf("L") };
-  const immediate = { R: immediateOf(pending.R), L: immediateOf(pending.L) };
+  const onset = { R: onsetOf(pending.R), L: onsetOf(pending.L) };
+  /** Each hand's very next notes (one onset). */
+  const immediate = {
+    R: pending.R.filter((n) => n.start === onset.R).map((n) => n.midi),
+    L: pending.L.filter((n) => n.start === onset.L).map((n) => n.midi),
+  };
 
   for (const hand of hands) {
     if (pending[hand].length === 0) continue;
@@ -63,12 +63,18 @@ export const followSections = (s: PracticeSession, starts: Starts): Starts => {
   }
 
   // Hand over whatever one section can't reach to the other section, if it can take it.
+  // Only for the notes due first: helping with later notes would pull a section away
+  // from notes its own hand has to play sooner.
+  const firstOnset = Math.min(onset.R, onset.L);
   for (const hand of hands) {
+    if (Math.abs(onset[hand] - firstOnset) > 1e-9) continue;
     const missed = immediate[hand].filter((n) => !sectionReach(hand, next[KEY[hand]]).has(n));
     if (missed.length === 0) continue;
     const other = OTHER[hand];
     const otherKey = KEY[other];
-    const keep = hands.includes(other) ? immediate[other] : [];
+    // Only the other hand's notes played at the same moment must stay under it; if it's
+    // free right now it can help, and it slides back in time for its own next notes.
+    const keep = hands.includes(other) && Math.abs(onset[other] - onset[hand]) < 1e-9 ? immediate[other] : [];
     const required = [...keep, ...missed];
     const candidate = bestStart(other, pending[other].map((n) => n.midi), { required, prefer: next[otherKey], fallback: next[otherKey] });
     if (required.every((n) => sectionReach(other, candidate).has(n))) next[otherKey] = candidate;
