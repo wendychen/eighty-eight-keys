@@ -77,7 +77,9 @@ const PracticeView = ({ song }: { song: Song }) => {
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
-        <Portrait composer={song.composer} genre={song.genre} title={song.title} className="hidden aspect-[4/5] w-11 shrink-0 sm:block" />
+        <div className="hidden shrink-0 sm:block">
+          <Portrait composer={song.composer} genre={song.genre} title={song.title} className="aspect-[4/5] w-11 text-lg" />
+        </div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-3xl font-semibold tracking-tight">{song.title}</h1>
           <p className="text-sm text-muted-foreground">

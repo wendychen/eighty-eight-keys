@@ -34,6 +34,13 @@ test("the song library filters by style and level", async ({ page }) => {
   await page.getByRole("radio", { name: "Rock" }).click();
   await expect(rows).toHaveCount(5);
   await expect(rows.first()).toContainText("Original");
+
+  await page.getByRole("radio", { name: "Jazz & ragtime" }).click();
+  await expect(rows).toHaveCount(14);
+  await expect(rows.filter({ hasText: "Solace" })).toHaveCount(1);
+  await page.getByRole("radio", { name: "Pop" }).click();
+  await expect(rows).toHaveCount(11);
+  await expect(rows.filter({ hasText: "Hard Times Come Again No More" })).toHaveCount(1);
 });
 
 test("composer portraits load, with credits", async ({ page }) => {

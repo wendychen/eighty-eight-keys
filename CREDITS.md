@@ -50,10 +50,19 @@ Creative Commons licence, credited below.
 | Debussy, Arabesque No. 1 | [Durand et Fils 1904](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777) | Public domain |
 | Amazing Grace (tune: New Britain) | [Hymn harmonisation](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1283) | Public domain |
 | Wade, Adeste Fideles (O Come, All Ye Faithful) | [Hymn harmonisation](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1220) | Public domain |
+| Chopin, Preludes Op. 28 Nos. 6, 15 ("Raindrop"), 20 | Edition Peters ([6](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=469), [15](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471), [20](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=472)) | Public domain |
+| Joplin, Bethena; A Breeze From Alabama; The Easy Winners; Elite Syncopations; Pineapple Rag; Search-Light Rag; Sun Flower Slow Drag; Solace; Sugar Cane | Original editions and manuscripts ([463](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=463), [485](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=485), [352](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=352), [1540](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1540), [1899](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1899), [275](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=275), [465](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=465), [482](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=482), [467](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=467)) | Public domain |
+| Foster, Hard Times Come Again No More | [Foster's Melodies](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=371) | Public domain |
+| Bishop, Home, Sweet Home | [Mutopia #435](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=435) | Public domain |
+| Silcher, The Loreley | [Mutopia #438](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=438) | Public domain |
+| Kiallmark, The Old Oaken Bucket | [Mutopia #436](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=436) | Public domain |
 
 Hanon's *The Virtuoso Pianist* No. 1 (1873, public domain) is generated from its
 pattern in code and was checked against the
 [Mutopia edition](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2037).
-The beginner songs, the three études and the five rock pieces (Punk Eighths, Garage
-Riff, Stadium Anthem, Power Ballad, Twelve-Bar Boogie) are written for this project.
+The beginner songs, the three études, and the rock, jazz and pop originals (Punk
+Eighths, Garage Riff, Stadium Anthem, Power Ballad, Twelve-Bar Boogie, Blue Monday,
+Walking Bass Study, Bossa for Beginners, ii–V–I Étude, Stride Étude, Four Chords,
+Piano Ballad, Summer Synth Riff, Lo-fi Study Beat, Film Theme, Dance Pop Octaves,
+Campfire Song) are written for this project.
 Copyrighted songs are not included.
