@@ -108,6 +108,23 @@ describe("PracticeSession", () => {
     expect(s.time).toBeCloseTo(1);
   });
 
+  it("re-queues accompaniment that was scheduled ahead but silenced by a pause", () => {
+    const queued: number[] = [];
+    const s = new PracticeSession(song, { mode: "play", hands: ["R"], tempo: 1 }, {
+      onAutoNote: (n) => queued.push(n.midi),
+    });
+    run(s, 1.9); // C3 at beat 0 is now queued 0.1 s ahead
+    expect(queued).toEqual([C3]);
+    s.rewindScheduling(); // pause
+    run(s, 0.02);
+    expect(queued).toEqual([C3, C3]);
+    // Notes that had already started are not replayed.
+    run(s, 0.5);
+    s.rewindScheduling();
+    run(s, 0.02);
+    expect(queued).toEqual([C3, C3]);
+  });
+
   it("plays everything automatically in listen mode", () => {
     const onAutoNote = vi.fn();
     const s = new PracticeSession(song, { mode: "listen", hands: ["R"], tempo: 1 }, { onAutoNote });

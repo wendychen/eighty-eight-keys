@@ -33,7 +33,18 @@ export const usePractice = (
   song: Song,
   settings: PracticeSettings,
   onFinish?: (results: SessionResults | null) => void,
+  {
+    /** Put the learner's laptop-key placement back on unmount (lessons do this themselves). */
+    restoreKeys = true,
+  }: { restoreKeys?: boolean } = {},
 ) => {
+  // The learner's own laptop-key placement, read during the first render, before any
+  // effect (fitting, following) can move it.
+  const ownStarts = useRef<{ leftStart: number; rightStart: number } | null>(null);
+  if (ownStarts.current === null) {
+    const { leftStart, rightStart } = useSettings.getState();
+    ownStarts.current = { leftStart, rightStart };
+  }
   const { mode, tempo, metronome, loop } = settings;
   const handsKey = settings.hands.join();
   const hands = useMemo(() => handsKey.split(",") as Hand[], [handsKey]);
@@ -130,12 +141,12 @@ export const usePractice = (
 
   useEffect(() => sessionRef.current?.setTempo(tempo), [tempo]);
 
-  // Laptop-keyboard sections: remember the learner's own placement (this effect must come
-  // before fitting) and restore it on leave; fit them to the song; then follow the music.
+  // Laptop-keyboard sections: restore the learner's own placement on leave; fit them
+  // to the song; then follow the music.
   useEffect(() => {
-    const { leftStart, rightStart } = useSettings.getState();
-    return () => useSettings.getState().setTwoHandStarts({ leftStart, rightStart });
-  }, []);
+    if (!restoreKeys) return;
+    return () => useSettings.getState().setTwoHandStarts(ownStarts.current!);
+  }, [restoreKeys]);
   const setTwoHandStarts = useSettings((st) => st.setTwoHandStarts);
   useEffect(() => {
     setTwoHandStarts(fitTwoHand(song.notes, hands));
@@ -156,6 +167,8 @@ export const usePractice = (
   const pause = useCallback(() => {
     if (statusRef.current !== "playing") return;
     piano.stopAll();
+    // stopAll also cancelled accompaniment already queued ahead; queue it again on resume.
+    sessionRef.current?.rewindScheduling();
     setStatus("paused");
   }, []);
 

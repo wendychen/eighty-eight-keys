@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { clampStart, cOf, DEFAULT_MAPPING, MAX_OCTAVE, MIN_OCTAVE, type KeyMapping, type LayoutId } from "@/music/keymap";
+import { canShiftOctave, clampStart, cOf, DEFAULT_MAPPING, MAX_OCTAVE, MIN_OCTAVE, type KeyMapping, type LayoutId } from "@/music/keymap";
 
 export type ThemePreference = "light" | "dark" | "system";
 export type OctaveSection = "base" | "left" | "right";
@@ -44,9 +44,14 @@ export const useSettings = create<SettingsState>()(
         set((s) =>
           section === "base"
             ? { baseOctave: clamp(s.baseOctave + delta) }
-            : section === "left"
-              ? { leftStart: clampStart(s.leftStart + 12 * delta) }
-              : { rightStart: clampStart(s.rightStart + 12 * delta) },
+            : // Sections move by exact octaves only; at the ends of the piano, nothing happens.
+              section === "left"
+              ? canShiftOctave(s.leftStart, delta)
+                ? { leftStart: s.leftStart + 12 * delta }
+                : {}
+              : canShiftOctave(s.rightStart, delta)
+                ? { rightStart: s.rightStart + 12 * delta }
+                : {},
         ),
       setTwoHandStarts: ({ leftStart, rightStart }) =>
         set({ leftStart: clampStart(leftStart), rightStart: clampStart(rightStart) }),

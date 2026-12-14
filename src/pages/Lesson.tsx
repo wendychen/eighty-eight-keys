@@ -11,6 +11,10 @@ import { usePractice } from "@/features/practice/usePractice";
 import { noteBus } from "@/input/noteBus";
 import { useActiveNotes } from "@/input/useActiveNotes";
 import { DEFAULT_LEFT_START, DEFAULT_RIGHT_START, shortcutLabels } from "@/music/keymap";
+
+/** Read, find and chord steps describe keys from middle C: use the default placement. */
+const useDefaultKeyPlacement = () =>
+  useEffect(() => useSettings.getState().setTwoHandStarts({ leftStart: DEFAULT_LEFT_START, rightStart: DEFAULT_RIGHT_START }), []);
 import { buildSong } from "@/music/song";
 import { nameToMidi, snapRangeToWhiteKeys } from "@/music/theory";
 import { useProgress } from "@/stores/progress";
@@ -40,12 +44,14 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
   const isLast = index === lesson.steps.length - 1;
 
   useEffect(() => touch("lesson", lesson.id), [touch, lesson.id]);
-  // Lessons describe keys from middle C, so start from the default placement (left C3, right C4).
-  const setTwoHandStarts = useSettings((s) => s.setTwoHandStarts);
-  useEffect(
-    () => setTwoHandStarts({ leftStart: DEFAULT_LEFT_START, rightStart: DEFAULT_RIGHT_START }),
-    [setTwoHandStarts, lesson.id],
-  );
+  // Remember the learner's own laptop-key placement (read before any step moves it)
+  // and put it back when they leave the lesson.
+  const ownStarts = useRef<{ leftStart: number; rightStart: number } | null>(null);
+  if (ownStarts.current === null) {
+    const { leftStart, rightStart } = useSettings.getState();
+    ownStarts.current = { leftStart, rightStart };
+  }
+  useEffect(() => () => useSettings.getState().setTwoHandStarts(ownStarts.current!), []);
 
   const next = useCallback(() => {
     if (isLast) {
@@ -196,6 +202,7 @@ const useKeyText = () => {
 
 const ReadView = ({ step, onDone }: StepProps<ReadStep>) => {
   useEffect(onDone, [onDone]);
+  useDefaultKeyPlacement();
   const keyText = useKeyText();
   const marks = useMemo(
     () => new Map((step.highlight ?? []).map((n) => [nameToMidi(n), { tone: "right" as const }])),
@@ -241,6 +248,7 @@ const useFlashes = () => {
 };
 
 const FindView = ({ step, onDone }: StepProps<FindStep>) => {
+  useDefaultKeyPlacement();
   const targets = useMemo(() => step.targets.map(parseTarget), [step.targets]);
   const [found, setFound] = useState<number[]>([]);
   const [message, setMessage] = useState<{ text: string; good: boolean } | null>(null);
@@ -261,7 +269,9 @@ const FindView = ({ step, onDone }: StepProps<FindStep>) => {
         if (sofar.length >= targets.length) return;
         const target = targets[sofar.length];
         if (target.matches(e.midi) && !(step.distinct && sofar.includes(e.midi))) {
-          setFound([...sofar, e.midi]);
+          // Update the ref now: a chord's notes can arrive before React re-renders.
+          foundRef.current = [...sofar, e.midi];
+          setFound(foundRef.current);
           setMessage({ text: `Yes, that's ${describeKey(e.midi)}!`, good: true });
           flash(e.midi, "right");
         } else {
@@ -312,6 +322,7 @@ const FindView = ({ step, onDone }: StepProps<FindStep>) => {
 };
 
 const ChordView = ({ step, onDone }: StepProps<ChordStep>) => {
+  useDefaultKeyPlacement();
   const active = useActiveNotes();
   const notes = useMemo(() => step.notes.map(nameToMidi), [step.notes]);
   const [done, setDone] = useState(false);
@@ -365,6 +376,7 @@ const PlayView = ({ step, onDone, songId }: StepProps<PlayStep> & { songId: stri
     (r) => {
       if (r && r.stars >= 1) onDone();
     },
+    { restoreKeys: false },
   );
   const passed = results !== null && results.stars >= 1;
 

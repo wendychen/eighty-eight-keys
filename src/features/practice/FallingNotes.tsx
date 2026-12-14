@@ -77,12 +77,12 @@ export const FallingNotes = forwardRef<FallingNotesHandle, { low: number; high: 
       return () => observer.disconnect();
     }, []);
 
-    useImperativeHandle(
-      ref,
-      () => ({
+    useImperativeHandle(ref, () => {
+      const handle: FallingNotesHandle = {
         draw(session) {
           lastSession.current = session;
-          drawRef.current = this.draw;
+          // Keep a plain reference for the resize observer (it calls without `this`).
+          drawRef.current = handle.draw;
           const canvas = canvasRef.current;
           const ctx = canvas?.getContext("2d");
           // Re-read colours when the light/dark theme changes.
@@ -165,9 +165,9 @@ export const FallingNotes = forwardRef<FallingNotesHandle, { low: number; high: 
           ctx.fillRect(0, H - 14, W, 14);
           ctx.globalAlpha = 1;
         },
-      }),
-      [rects],
-    );
+      };
+      return handle;
+    }, [rects]);
 
     return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
   },

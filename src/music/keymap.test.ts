@@ -8,6 +8,7 @@ import {
   KEY_OFFSETS,
   LEFT_SECTION,
   RIGHT_SECTION,
+  canShiftOctave,
   fitTwoHand,
   followStart,
   sectionNotes,
@@ -163,5 +164,41 @@ describe("out-of-reach stand-ins", () => {
     expect(resolveKeyboardPress([{ midi: 59 }], 72, reach)).toBe(72); // different note: stays wrong
     expect(resolveKeyboardPress([{ midi: 60 }], 72, reach)).toBe(72); // C4 is reachable: no stand-in
     expect(resolveKeyboardPress([{ midi: 72 }], 72, reach)).toBe(72);
+  });
+});
+
+describe("laptop keys stay on the piano", () => {
+  const codes = [...new Set([...Object.keys(KEY_OFFSETS), ...LEFT_SECTION.whites, ...LEFT_SECTION.blacks, ...RIGHT_SECTION.whites, ...RIGHT_SECTION.blacks])];
+
+  it("one-row layout at every octave", () => {
+    for (let o = 1; o <= 6; o++) {
+      const m = { ...DEFAULT_MAPPING, layout: "one-row" as const, baseOctave: o };
+      for (const code of codes) {
+        const midi = noteForCode(code, m);
+        if (midi !== undefined) expect(midi, `${code} @ octave ${o}`).toBeGreaterThanOrEqual(21);
+        if (midi !== undefined) expect(midi, `${code} @ octave ${o}`).toBeLessThanOrEqual(108);
+      }
+      for (const midi of shortcutLabels(m).keys()) expect(midi >= 21 && midi <= 108).toBe(true);
+    }
+  });
+
+  it("two-hand sections at every allowed start, including A0", () => {
+    for (let start = 21; start <= 89; start++) {
+      if (isBlackKey(start)) continue;
+      const m = { ...DEFAULT_MAPPING, leftStart: start, rightStart: start };
+      for (const code of codes) {
+        const midi = noteForCode(code, m);
+        if (midi !== undefined) expect(midi >= 21 && midi <= 108, `${code} from ${midiToName(start)}`).toBe(true);
+      }
+    }
+    // A0's black key below would be MIDI 20: no key plays it.
+    expect(noteForCode("KeyA", { ...DEFAULT_MAPPING, leftStart: 21 })).toBeUndefined();
+  });
+
+  it("shifts sections by exact octaves only", () => {
+    expect(canShiftOctave(nameToMidi("G5"), 1)).toBe(false); // G6 would be past the last start (F6)
+    expect(canShiftOctave(nameToMidi("C5"), 1)).toBe(true);
+    expect(canShiftOctave(nameToMidi("A1"), -1)).toBe(true); // A0 is allowed
+    expect(canShiftOctave(nameToMidi("G1"), -1)).toBe(false);
   });
 });

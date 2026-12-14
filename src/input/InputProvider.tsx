@@ -7,7 +7,53 @@ import { useMidiInput } from "./useMidiInput";
 
 const KEYBOARD_VELOCITY = 0.75;
 
-const NAVIGATION_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+/** Controls that Space activates when they have keyboard focus. */
+const SPACE_ACTIVATED =
+  'button, summary, a[href], [role="button"], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"], [role="option"], [role="menuitem"]';
+
+/**
+ * The element that last received focus from keyboard navigation (Tab, arrows),
+ * as opposed to a mouse click or touch. `:focus-visible` can't tell these apart
+ * at keydown time: any key press switches the browser into keyboard mode.
+ */
+let keyboardFocused: Element | null = null;
+let lastInput: "keyboard" | "pointer" = "keyboard";
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", () => (lastInput = "pointer"), true);
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.code !== "Space") lastInput = "keyboard";
+    },
+    true,
+  );
+  window.addEventListener(
+    "focusin",
+    (e) => {
+      keyboardFocused = lastInput === "keyboard" ? (e.target as Element) : null;
+    },
+    true,
+  );
+}
+
+/**
+ * Space is the sustain pedal, except on a control the learner reached with the
+ * keyboard, where Space must press it. After a mouse click a button keeps focus,
+ * but Space stays the pedal.
+ */
+const spaceActivatesFocusedControl = (target: EventTarget | null) =>
+  target instanceof HTMLElement && target === keyboardFocused && Boolean(target.closest(SPACE_ACTIVATED));
+
+const NAVIGATION_KEYS = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+]);
 
 /**
  * Whether a key press belongs to the focused control rather than the piano:
@@ -20,7 +66,11 @@ const belongsToFocusedControl = (e: KeyboardEvent) => {
   if (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return true;
   return (
     NAVIGATION_KEYS.has(e.code) &&
-    Boolean(target.closest('[role="slider"], [role="listbox"], [role="menu"], [role="combobox"], [role="radiogroup"], [role="group"]'))
+    Boolean(
+      target.closest(
+        '[role="slider"], [role="listbox"], [role="menu"], [role="combobox"], [role="radiogroup"], [role="group"]',
+      ),
+    )
   );
 };
 
@@ -85,6 +135,7 @@ export const InputProvider = () => {
       const settings = useSettings.getState();
 
       if (e.code === CONTROL_KEYS.sustain) {
+        if (spaceActivatesFocusedControl(e.target)) return;
         e.preventDefault();
         if (!e.repeat) settings.setSustain(true);
         return;

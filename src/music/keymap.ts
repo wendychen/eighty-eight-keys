@@ -1,4 +1,7 @@
-import { isBlackKey, midiToName } from "./theory";
+import { isBlackKey, midiToName, PIANO_MAX, PIANO_MIN } from "./theory";
+
+/** Laptop keys never map to notes the piano doesn't have. */
+const onPiano = (midi: number) => midi >= PIANO_MIN && midi <= PIANO_MAX;
 
 /**
  * Computer keyboard → piano mapping, by physical key (KeyboardEvent.code) so it
@@ -114,16 +117,20 @@ export const sectionNotes = (section: Section, start: number): Map<string, numbe
   let white = start;
   section.whites.forEach((code, i) => {
     if (i > 0) white = whiteStep(white, 1);
-    notes.set(code, white);
+    if (onPiano(white)) notes.set(code, white);
     // The black key just below this white key, if the piano has one there.
-    if (isBlackKey(white - 1)) notes.set(section.blacks[i], white - 1);
+    if (isBlackKey(white - 1) && onPiano(white - 1)) notes.set(section.blacks[i], white - 1);
   });
   return notes;
 };
 
 const mappedNotes = (m: KeyMapping): Map<string, number> => {
   if (m.layout === "one-row") {
-    return new Map(Object.entries(KEY_OFFSETS).map(([code, offset]) => [code, cOf(m.baseOctave) + offset]));
+    return new Map(
+      Object.entries(KEY_OFFSETS)
+        .map(([code, offset]) => [code, cOf(m.baseOctave) + offset] as const)
+        .filter(([, midi]) => onPiano(midi)),
+    );
   }
   // Right section last, so where the sections overlap the label shows the right-hand key.
   return new Map([...sectionNotes(LEFT_SECTION, m.leftStart), ...sectionNotes(RIGHT_SECTION, m.rightStart)]);
@@ -132,7 +139,9 @@ const mappedNotes = (m: KeyMapping): Map<string, number> => {
 /** one-row lookup. */
 export const midiForCode = (code: string, baseOctave: number): number | undefined => {
   const offset = KEY_OFFSETS[code];
-  return offset === undefined ? undefined : cOf(baseOctave) + offset;
+  if (offset === undefined) return undefined;
+  const midi = cOf(baseOctave) + offset;
+  return onPiano(midi) ? midi : undefined;
 };
 
 export const noteForCode = (code: string, m: KeyMapping): number | undefined => {
@@ -177,6 +186,12 @@ export const CONTROL_KEYS = {
   rightDown: "ArrowDown",
   rightUp: "ArrowUp",
 } as const;
+
+/** Whether a section starting at `start` can move a whole octave in `direction` (±1). */
+export const canShiftOctave = (start: number, direction: number) => {
+  const next = start + 12 * direction;
+  return next >= MIN_START && next <= MAX_START;
+};
 
 export const clampStart = (start: number) => {
   let s = Math.min(MAX_START, Math.max(MIN_START, start));

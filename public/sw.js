@@ -2,7 +2,8 @@
  * Offline support for Eighty-Eight Keys.
  *
  * - Pages: network first, falling back to the cached app shell when offline.
- * - Build assets (/assets/*, content-hashed) and piano samples: cache first.
+ * - Build assets (/assets/*, content-hashed), piano samples, icons and composer
+ *   portraits: cache first.
  *   Samples are cached the first time the piano loads them, so after one visit
  *   the app plays fully offline.
  * - Google Fonts: stale-while-revalidate.
@@ -69,7 +70,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate" && url.origin === self.location.origin) {
     event.respondWith(networkFirstPage(request));
-  } else if (url.origin === self.location.origin && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/samples/") || url.pathname.startsWith("/icons/"))) {
+  } else if (url.origin === self.location.origin && ["/assets/", "/samples/", "/icons/", "/portraits/"].some((dir) => url.pathname.startsWith(dir))) {
     event.respondWith(cacheFirst(request, ASSETS));
   } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
     event.respondWith(staleWhileRevalidate(request, FONTS));

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PianoKeyboard } from "@/features/keyboard/PianoKeyboard";
 import { useActiveNotes } from "@/input/useActiveNotes";
-import { cOf, MAX_OCTAVE, MIN_OCTAVE, shortcutLabels, startName, type LayoutId } from "@/music/keymap";
+import { canShiftOctave, cOf, MAX_OCTAVE, MIN_OCTAVE, shortcutLabels, startName, type LayoutId } from "@/music/keymap";
 import { detectChord, midiToName, nameToMidi, PIANO_MAX, PIANO_MIN } from "@/music/theory";
 import { useKeyMapping, useSettings, type OctaveSection } from "@/stores/settings";
 import { Button } from "@/components/ui/button";
@@ -112,6 +112,7 @@ const FreePlay = () => {
 
         <Button
           variant={sustain ? "default" : "outline"}
+          aria-pressed={sustain}
           onPointerDown={() => setSustain(true)}
           onPointerUp={() => setSustain(false)}
           onPointerLeave={() => sustain && setSustain(false)}
@@ -189,13 +190,16 @@ const OctaveStepper = ({
   keys: [string, string];
 }) => {
   const shiftOctave = useSettings((s) => s.shiftOctave);
+  // Same rule as the arrow keys: the home row moves between octaves 1–6; sections by exact octaves.
+  const canMove = (dir: number) =>
+    section === "base" ? (dir < 0 ? start > cOf(MIN_OCTAVE) : start < cOf(MAX_OCTAVE)) : canShiftOctave(start, dir);
   return (
     <div className="flex items-center gap-2">
       <Button
         variant="outline"
         size="icon"
         aria-label={`${label}: octave down`}
-        disabled={start - 12 < cOf(MIN_OCTAVE)}
+        disabled={!canMove(-1)}
         onClick={() => shiftOctave(section, -1)}
       >
         <ChevronLeft className="h-4 w-4" />
@@ -212,7 +216,7 @@ const OctaveStepper = ({
         variant="outline"
         size="icon"
         aria-label={`${label}: octave up`}
-        disabled={start + 12 > cOf(MAX_OCTAVE)}
+        disabled={!canMove(1)}
         onClick={() => shiftOctave(section, 1)}
       >
         <ChevronRight className="h-4 w-4" />

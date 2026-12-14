@@ -73,9 +73,16 @@ test("works offline after the first visit", async ({ page, context }) => {
   await page.mouse.click(5, 200);
   await expect(page.getByText("Loading piano…")).toBeHidden({ timeout: 20_000 });
 
+  // Visit a page with portraits so they're cached too.
+  await page.goto("/songs");
+  await expect(page.getByRole("img", { name: /Portrait of Ludwig van Beethoven/ }).first()).toBeVisible();
+
   await context.setOffline(true);
   await page.goto("/songs/prelude-in-c");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prelude in C");
+  const portrait = page.getByRole("img", { name: /Portrait of Johann Sebastian Bach/ });
+  await expect(portrait).toBeVisible();
+  expect(await portrait.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   await page.mouse.click(5, 200);
   await expect(page.getByText("Using basic sound")).toBeHidden();
   await context.setOffline(false);

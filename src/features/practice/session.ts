@@ -94,6 +94,18 @@ export class PracticeSession {
     this.nextBeat = Math.ceil(this.time - EPS);
   }
 
+  /**
+   * Forget accompaniment notes and clicks that were handed to the audio engine
+   * ahead of time but haven't started yet (e.g. pausing silenced them), so they
+   * are scheduled again when the clock moves on.
+   */
+  rewindScheduling() {
+    for (const n of this.notes) {
+      if (!n.user && n.scheduled && n.start > this.time + EPS) n.scheduled = false;
+    }
+    this.nextBeat = Math.ceil(this.time - EPS);
+  }
+
   /** Changes speed mid-song (e.g. from the tempo slider) without restarting. */
   setTempo(tempo: number) {
     this.secondsPerBeat = 60 / (this.song.bpm * tempo);
