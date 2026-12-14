@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { trackErrors } from "./helpers";
 
 const PAGES: [string, string | RegExp][] = [
-  ["/", /Pick a piece|Welcome back/],
+  ["/", /Learn piano by playing real songs|Welcome back/],
   ["/lessons", "Lessons"],
   ["/lessons/middle-c", "Middle C and finger numbers"],
   ["/songs", "Songs"],
@@ -99,22 +99,32 @@ test("works offline after the first visit", async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-test("the home page frontispiece is always a real composer portrait", async ({ page }) => {
+test("the home page explains itself to a first-time visitor", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn piano by playing real songs.");
+  // The live preview: notes are drawn on the canvas and keys light up as they're "played".
+  await expect.poll(async () => page.locator("main [data-pressed]").count(), { timeout: 10_000 }).toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+  // Clear next steps.
+  await page.getByRole("link", { name: "Start the first lesson" }).click();
+  await expect(page).toHaveURL(/\/lessons\/meet-the-keyboard/);
+});
+
+test("home shows only real composer portraits, and continues from the last song", async ({ page }) => {
   // Last played: an original rock piece, which has no portrait.
   await page.goto("/songs/garage-riff");
   await page.goto("/");
-  const frontispiece = page.locator("main section").first().getByRole("img", { name: /^Portrait of / });
-  await expect(frontispiece).toHaveCount(1);
-  await expect(page.getByText("Up next")).toBeVisible();
-  // The programme still continues with the song that was played.
-  await expect(page.getByRole("link", { name: /Garage Riff in E/ })).toBeVisible();
-
-  // Last played: Beethoven, which has a portrait.
-  await page.goto("/songs/fur-elise");
-  await page.goto("/");
-  await expect(page.getByText("Last played")).toBeVisible();
-  await expect(frontispiece).toHaveAttribute("alt", /Beethoven/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back.");
+  await expect(page.getByRole("link", { name: /Continue: Garage Riff in E/ })).toBeVisible();
+  // Every song card in the repertoire strip has a real portrait.
+  const cards = page.locator("main ul li a[href^='/songs/']");
+  expect(await cards.count()).toBeGreaterThanOrEqual(5);
+  for (const card of await cards.all()) await expect(card.getByRole("img", { name: /^Portrait of / })).toHaveCount(1);
+  // Style links reach the filtered library.
+  await page.getByRole("link", { name: /^Rock 5$/ }).click();
+  await expect(page).toHaveURL(/\/songs\?style=rock$/);
 });
+
 
 test("a saved 'match system' theme from before becomes light", async ({ page }) => {
   await page.addInitScript(() => {
