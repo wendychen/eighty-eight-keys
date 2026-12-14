@@ -26,4 +26,20 @@ get chopin4      $F/ChopinFF/O28/Chop-28-4/Chop-28-4.mid
 get chopin7      $F/ChopinFF/O28/Chop-28-7/Chop-28-7.mid
 get amazing      $F/Anonymous/new_britain/new_britain.mid
 get adeste       $F/WadeJF/adeste_fideles/adeste_fideles.mid
+get chopin6     $F/ChopinFF/O28/Chop-28-6/Chop-28-6.mid
+get chopin15    $F/ChopinFF/O28/Chop-28-15/Chop-28-15.mid
+get chopin20    $F/ChopinFF/O28/Chop-28-20/Chop-28-20.mid
+get bethena     $F/JoplinS/bethena/bethena.mid
+get breeze      $F/JoplinS/a-breeze-from-alabama/a-breeze-from-alabama.mid
+get easywinners $F/JoplinS/winners/winners.mid
+get elite       $F/JoplinS/EliteSyncopations/EliteSyncopations.mid
+get pineapple   $F/JoplinS/PineappleRag/PineappleRag.mid
+get searchlight $F/JoplinS/search/search.mid
+get sunflower   $F/JoplinS/sun-flower-slow-drag/sun-flower-slow-drag.mid
+get solace      $F/JoplinS/solace/solace.mid
+get sugarcane   $F/JoplinS/sugar-cane/sugar-cane.mid
+get hardtimes   $F/FosterSC/hardtimes/hardtimes-mids.zip && unz hardtimes
+get homesweet   $F/BishopHR/homeshome/homeshome.mid
+get loreley     $F/SilcherF/loreley/loreley.mid
+get oaken       $F/KiallmarkGF/oakbucket/oakbucket.mid
 echo "Downloaded to $DIR"

@@ -41,7 +41,29 @@ PIECES = {
     # Hymns: soprano + alto in the right hand, tenor + bass in the left.
     "amazing-grace": dict(file="amazing/new_britain.mid", R=["upper"], L=["lower"], unit=1, pickup=1),
     "o-come-all-ye-faithful": dict(file="adeste/adeste_fideles.mid", R=["upper"], L=["lower"], unit=1, pickup=1),
+    # Chopin Preludes Op. 28 (no repeats).
+    "chopin-prelude-b-minor": dict(file="chopin6/Chop-28-6.mid", R=["#1"], L=["#2"], unit=1),
+    "raindrop-prelude": dict(file="chopin15/Chop-28-15.mid", R=["rh:"], L=["lh:"], unit=1),
+    "chopin-prelude-c-minor": dict(file="chopin20/Chop-28-20.mid", R=["rh:"], L=["lh:"], unit=1),
+    # Ragtime: these editions write their repeats out in the MIDI.
+    "bethena": dict(file="bethena/bethena.mid", R=["rh:"], L=["lh:"], unit=1),
+    "a-breeze-from-alabama": dict(file="breeze/a-breeze-from-alabama.mid", R=["RH:"], L=["LH:"], unit=1),
+    "the-easy-winners": dict(file="easywinners/winners.mid", R=["up:VA"], L=["down:"], unit=1),
+    "elite-syncopations": dict(file="elite/EliteSyncopations.mid", R=["upper"], L=["lower"], unit=1),
+    "pineapple-rag": dict(file="pineapple/PineappleRag.mid", R=["right:"], L=["left:"], unit=1),
+    "search-light-rag": dict(file="searchlight/search.mid", R=["up:"], L=["down:"], unit=1),
+    "sun-flower-slow-drag": dict(file="sunflower/sun-flower-slow-drag.mid", R=["upper:"], L=["lower:"], unit=1),
+    "solace": dict(file="solace/solace.mid", R=["rh:"], L=["lh:"], unit=1),
+    "sugar-cane": dict(file="sugarcane/sugar-cane.mid", R=["upper:"], L=["lower:"], unit=1),
+    # 19th-century popular songs: the sung melody in the right hand, the composer's piano
+    # part where the voice rests (introductions, interludes, endings), the piano bass left.
+    "hard-times": dict(file="hardtimes/x/hardtimes.mid", R=["#1", ("fill", "#2")], L=["#3"], unit=1, pickup=1),
+    "home-sweet-home": dict(file="homesweet/homeshome.mid", R=["#1", ("fill", "#5")], L=["#6"], unit=1, pickup=1),
+    "the-loreley": dict(file="loreley/loreley.mid", R=["#1", ("fill", "#5")], L=["#6"], unit=0.5, pickup=0.5),
+    "old-oaken-bucket": dict(file="oaken/oakbucket.mid", R=["#1", ("fill", "#5")], L=["#6"], unit=0.5, pickup=0.5),
 }
+
+FILL_MIN_GAP = 2 * Q  # a voice rest must be at least this long (ticks) to be filled from the piano part
 
 def unfold(notes, segments):
     out = []
@@ -60,11 +82,32 @@ def convert(base, pid, cfg):
     by_name = {t["name"]: t for t in m["tracks"]}
     hands = {"R": [], "L": []}
     for hand in "RL":
+        track_of = lambda name: m["tracks"][int(name[1:])] if name.startswith("#") else by_name[name]
         for spec in cfg[hand]:
+            if isinstance(spec, tuple) and spec[0] == "fill":
+                continue  # handled below, once the main tracks are known
             name, lo, hi = (spec, None, None) if isinstance(spec, str) else spec
-            track = m["tracks"][int(name[1:])] if name.startswith("#") else by_name[name]
+            track = track_of(name)
             hands[hand] += [{**n, "hand": hand} for n in track["notes"]
                             if (lo is None or n["start"] >= lo * Q) and (hi is None or n["start"] < hi * Q)]
+    # "fill": take notes from another track only where this hand's notes leave a long gap.
+    for hand in "RL":
+        for spec in cfg[hand]:
+            if not (isinstance(spec, tuple) and spec[0] == "fill"):
+                continue
+            main = sorted(hands[hand], key=lambda n: n["start"])
+            filler = track_of(spec[1])["notes"]
+            song_end = max(n["end"] for t in m["tracks"] for n in t["notes"])
+            gaps, cursor = [], 0
+            for n in main:
+                if n["start"] - cursor >= FILL_MIN_GAP:
+                    gaps.append((cursor, n["start"]))
+                cursor = max(cursor, n["end"])
+            if song_end - cursor >= FILL_MIN_GAP:
+                gaps.append((cursor, song_end))
+            added = [{**n, "hand": hand, "end": min(n["end"], b)} for n in filler for a, b in gaps if a <= n["start"] < b]
+            hands[hand] += added
+            print(f"  filled {len(gaps)} rests with {len(added)} piano notes")
     total = max(n["end"] for h in hands.values() for n in h)
 
     if cfg.get("split_chords"):

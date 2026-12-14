@@ -2,7 +2,7 @@ import { nameToMidi, PIANO_MAX, PIANO_MIN } from "./theory";
 
 export type Hand = "R" | "L";
 export type Difficulty = "beginner" | "easy" | "intermediate" | "hard";
-export type Genre = "classical" | "rock" | "traditional" | "study";
+export type Genre = "classical" | "jazz" | "pop" | "rock" | "traditional" | "study";
 
 export interface SongNote {
   midi: number;

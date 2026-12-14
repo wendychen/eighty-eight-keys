@@ -13,6 +13,8 @@ type GenreFilter = "all" | Genre;
 
 const GENRE_LABEL: Record<Genre, string> = {
   classical: "Classical",
+  jazz: "Jazz & ragtime",
+  pop: "Pop",
   rock: "Rock",
   traditional: "Traditional",
   study: "Studies",
@@ -35,13 +37,13 @@ const Songs = () => {
       <p className="smallcaps text-sm text-muted-foreground">The repertoire</p>
       <h1 className="mt-2 text-5xl font-semibold tracking-tight">Songs</h1>
       <p className="mt-4 max-w-2xl text-muted-foreground">
-        {SONGS.length} pieces. The classics are complete, taken note for note from public-domain editions; the rock
-        pieces are written for this app. Every one can wait for you, slow down, or play a hand for you.
+        {SONGS.length} pieces. The classics, rags and old songs are complete, taken note for note from public-domain
+        editions; the modern jazz, pop and rock pieces are written for this app. Every one can wait for you, slow down, or play a hand for you.
       </p>
 
       <div className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-1 border-b">
         <ToggleGroup type="single" value={genre} onValueChange={(v) => v && setGenre(v as GenreFilter)} aria-label="Style" className="-mb-px max-w-full justify-start gap-3 overflow-x-auto [scrollbar-width:none]">
-          {(["all", "classical", "rock", "traditional", "study"] as const).map((g) => (
+          {(["all", "classical", "jazz", "pop", "rock", "traditional", "study"] as const).map((g) => (
             <ToggleGroupItem key={g} value={g} className={tabClass}>
               {g === "all" ? "Everything" : GENRE_LABEL[g]}
             </ToggleGroupItem>
