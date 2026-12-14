@@ -80,3 +80,20 @@ test("works offline after the first visit", async ({ page, context }) => {
   await expect(page.getByText("Using basic sound")).toBeHidden();
   await context.setOffline(false);
 });
+
+test("the home page frontispiece is always a real composer portrait", async ({ page }) => {
+  // Last played: an original rock piece, which has no portrait.
+  await page.goto("/songs/garage-riff");
+  await page.goto("/");
+  const frontispiece = page.locator("main section").first().getByRole("img", { name: /^Portrait of / });
+  await expect(frontispiece).toHaveCount(1);
+  await expect(page.getByText("Up next")).toBeVisible();
+  // The programme still continues with the song that was played.
+  await expect(page.getByRole("link", { name: /Garage Riff in E/ })).toBeVisible();
+
+  // Last played: Beethoven, which has a portrait.
+  await page.goto("/songs/fur-elise");
+  await page.goto("/");
+  await expect(page.getByText("Last played")).toBeVisible();
+  await expect(frontispiece).toHaveAttribute("alt", /Beethoven/);
+});

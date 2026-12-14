@@ -20,8 +20,12 @@ const Home = () => {
 
   const lastSong = last?.kind === "song" ? getSong(last.id) : undefined;
   const lastLesson = last?.kind === "lesson" ? getLesson(last.id) : undefined;
+  // The programme continues from the last song, whatever it is…
   const featured = lastSong ?? nextPiece(songs);
-  const portrait = portraitFor(featured.composer);
+  // …but the frontispiece only ever shows a real composer portrait.
+  const showLast = Boolean(lastSong && portraitFor(lastSong.composer));
+  const frontispiece = showLast ? lastSong! : nextPiece(songs);
+  const portrait = portraitFor(frontispiece.composer);
 
   // Tonight's programme: what to do next, in order.
   const programme = [
@@ -60,15 +64,15 @@ const Home = () => {
           )}
         </div>
 
-        <Link to={`/songs/${featured.id}`} className="group block w-56 justify-self-center focus-visible:outline-none md:w-64">
-          <Portrait composer={featured.composer} genre={featured.genre} title={featured.title} shape="plate" className="aspect-[4/5] w-full transition-transform duration-500 motion-safe:group-hover:-rotate-1" />
+        <Link to={`/songs/${frontispiece.id}`} className="group block w-56 justify-self-center focus-visible:outline-none md:w-64">
+          <Portrait composer={frontispiece.composer} shape="plate" className="aspect-[4/5] w-full transition-transform duration-500 motion-safe:group-hover:-rotate-1" />
           <span className="mt-3 block text-center">
-            <span className="smallcaps block text-xs text-muted-foreground">{lastSong ? "Last played" : "Up next"}</span>
+            <span className="smallcaps block text-xs text-muted-foreground">{showLast ? "Last played" : "Up next"}</span>
             <span className="block font-display text-xl leading-snug group-hover:text-primary group-focus-visible:underline">
-              {featured.title}
+              {frontispiece.title}
             </span>
             <span className="block text-sm text-muted-foreground">
-              {surname(featured.composer)}
+              {surname(frontispiece.composer)}
               {portrait && <span className="sr-only">. Portrait: {portrait.credit}</span>}
             </span>
           </span>
