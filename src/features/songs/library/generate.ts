@@ -37,22 +37,6 @@ const note = (midi: number, finger?: number) => midiToName(midi) + (finger ? `:$
 const sixteenths = (notes: string[]) => notes.map((n, i) => (i === 0 ? `${n}/0.25` : n)).join(" ");
 
 /**
- * Bach-style broken chords, as in the Prelude in C: per half bar the left
- * hand plays two held notes and the right hand repeats the upper three twice.
- */
-export const brokenChordBars = (bars: string[][]) => {
-  const right: string[] = [];
-  const left: string[] = [];
-  for (const [n1, n2, n3, n4, n5] of bars) {
-    const rh = `r/0.5 ${n3}/0.25 ${n4} ${n5} ${n3} ${n4} ${n5}`;
-    const lh = `${n1}/0.25~2 ${n2}/0.25~1.75 r/1.5`;
-    right.push(`${rh} ${rh} |`);
-    left.push(`${lh} ${lh} |`);
-  }
-  return { right: right.join("\n"), left: left.join("\n") };
-};
-
-/**
  * Hanon-style five-finger pattern climbing one white key per group, then the
  * mirror image coming down. Hands play in parallel octaves.
  */

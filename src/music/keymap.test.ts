@@ -82,10 +82,22 @@ describe("fitting the layout to a song", () => {
     const canon = SONGS.find((s) => s.id === "canon-in-d")!;
     const fit = fitTwoHand(canon.notes, ["R", "L"]);
     const reach = reachableNotes({ ...DEFAULT_MAPPING, ...fit });
-    const covered = (hand: string) => canon.notes.filter((n) => n.hand === hand).filter((n) => reach.has(n.midi)).length;
-    expect(covered("L")).toBe(canon.notes.filter((n) => n.hand === "L").length);
-    // The right hand spans B3–F#5; all but the lone B3 fit.
-    expect(canon.notes.filter((n) => n.hand === "R").length - covered("R")).toBeLessThanOrEqual(1);
+    const share = (hand: string) => {
+      const notes = canon.notes.filter((n) => n.hand === hand);
+      return notes.filter((n) => reach.has(n.midi)).length / notes.length;
+    };
+    expect(share("L")).toBe(1); // the ground bass fits entirely
+    expect(share("R")).toBeGreaterThan(0.8); // the violin line spans three octaves; most of it fits
+  });
+
+  it("lets every note of every song be played from a laptop keyboard (directly or by note name)", () => {
+    for (const song of SONGS) {
+      const fit = fitTwoHand(song.notes, song.hands);
+      const reach = reachableNotes({ ...DEFAULT_MAPPING, ...fit });
+      const classes = new Set([...reach].map((m) => m % 12));
+      const unplayable = song.notes.filter((n) => !reach.has(n.midi) && !classes.has(n.midi % 12));
+      expect(unplayable, song.id).toHaveLength(0);
+    }
   });
 
   it("uses the spare section to extend a one-hand piece", () => {

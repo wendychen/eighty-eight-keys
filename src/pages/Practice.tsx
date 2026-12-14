@@ -78,7 +78,21 @@ const PracticeView = ({ song }: { song: Song }) => {
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-semibold">{song.title}</h1>
           <p className="text-sm text-muted-foreground">
-            {song.composer} · {DIFFICULTY_LABEL[song.difficulty]} · {song.bpm} bpm
+            {song.composer} · {DIFFICULTY_LABEL[song.difficulty]} · {song.bars} bars
+            {song.source && (
+              <>
+                {" · "}
+                <a
+                  href={song.source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline-offset-4 hover:text-foreground hover:underline"
+                  title={[song.source.credit, song.source.license].filter(Boolean).join(" · ")}
+                >
+                  Score: {song.source.name} ({song.source.license})
+                </a>
+              </>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">

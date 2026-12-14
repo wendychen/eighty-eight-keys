@@ -13,8 +13,23 @@ export interface SongNote {
   finger?: number;
 }
 
-/** A song as written by hand, with each hand in the compact notation below. */
-export interface SongSource {
+/** Where an imported score came from, shown on the song page. */
+export interface ScoreSource {
+  name: string;
+  url: string;
+  license: string;
+  /** Edition and typesetter credit, if the licence asks for it. */
+  credit?: string;
+}
+
+/** Exact note data converted from a published score: [midi, startTick, durationTicks]. */
+export interface NoteData {
+  ticksPerBeat: number;
+  R: [number, number, number][];
+  L: [number, number, number][];
+}
+
+interface SongMeta {
   id: string;
   title: string;
   composer: string;
@@ -23,11 +38,16 @@ export interface SongSource {
   /** Beats per bar. */
   beatsPerBar: number;
   description: string;
-  right: string;
-  left?: string;
+  source?: ScoreSource;
 }
 
-export interface Song extends Omit<SongSource, "right" | "left"> {
+/**
+ * A song, either written by hand in the compact notation below (`right`/`left`)
+ * or imported from a published score (`data`).
+ */
+export type SongSource = SongMeta & ({ right: string; left?: string; data?: never } | { data: NoteData; right?: never; left?: never });
+
+export interface Song extends SongMeta {
   notes: SongNote[];
   hands: Hand[];
   /** Beat at which the last note ends. */
@@ -103,7 +123,26 @@ const parseBeats = (text: string, token: string) => {
   return value;
 };
 
+const fromData = ({ ticksPerBeat, R, L }: NoteData): SongNote[] =>
+  (["R", "L"] as const).flatMap((hand) =>
+    (hand === "R" ? R : L).map(([midi, start, duration]) => ({
+      midi,
+      start: start / ticksPerBeat,
+      duration: duration / ticksPerBeat,
+      hand,
+    })),
+  );
+
 export const buildSong = (src: SongSource): Song => {
+  if (src.data) {
+    const { data, ...meta } = src;
+    const notes = fromData(data).sort((a, b) => a.start - b.start || a.midi - b.midi);
+    if (notes.length === 0) throw new Error(`Song "${src.id}" has no notes`);
+    for (const n of notes) {
+      if (n.midi < PIANO_MIN || n.midi > PIANO_MAX) throw new Error(`Song "${src.id}": note ${n.midi} is off the piano`);
+    }
+    return finishSong(meta, notes, data.L.length ? ["R", "L"] : ["R"]);
+  }
   const { right, left, ...meta } = src;
   let r: ReturnType<typeof parseHandWithLength>;
   let l: ReturnType<typeof parseHandWithLength> | undefined;
@@ -118,13 +157,17 @@ export const buildSong = (src: SongSource): Song => {
   }
   const notes = [...r.notes, ...(l?.notes ?? [])].sort((a, b) => a.start - b.start || a.midi - b.midi);
   if (notes.length === 0) throw new Error(`Song "${src.id}" has no notes`);
+  return finishSong(meta, notes, left ? ["R", "L"] : ["R"]);
+};
+
+const finishSong = (meta: SongMeta, notes: SongNote[], hands: Hand[]): Song => {
   const length = Math.max(...notes.map((n) => n.start + n.duration));
   return {
     ...meta,
     notes,
-    hands: left ? ["R", "L"] : ["R"],
+    hands,
     length,
-    bars: Math.ceil(length / src.beatsPerBar - 1e-6),
+    bars: Math.ceil(length / meta.beatsPerBar - 1e-6),
     low: Math.min(...notes.map((n) => n.midi)),
     high: Math.max(...notes.map((n) => n.midi)),
   };

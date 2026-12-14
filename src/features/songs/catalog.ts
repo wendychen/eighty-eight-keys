@@ -2,16 +2,17 @@ import { buildSong, type Difficulty, type Song } from "@/music/song";
 import { auClairDeLaLune, mary, odeToJoy, twinkle } from "./library/beginner";
 import { jingleBells } from "./library/easy";
 import { arpeggioEtude, hanonNo1, scaleEtude, stormEtude } from "./library/hard";
-import { furElise, minuetInG } from "./library/intermediate";
 import {
   brahmsLullaby,
   canonInD,
+  furElise,
   greensleeves,
   gymnopedie,
+  minuetInG,
   moonlight,
   mountainKing,
   preludeInC,
-} from "./library/intermediate2";
+} from "./library/classics";
 
 /** All songs ship in the public domain. Order is the suggested learning path. */
 export const SONGS: Song[] = [
@@ -24,14 +25,14 @@ export const SONGS: Song[] = [
   // Intermediate
   brahmsLullaby,
   greensleeves,
-  canonInD,
   minuetInG,
   gymnopedie,
-  mountainKing,
+  preludeInC,
   furElise,
   moonlight,
-  preludeInC,
   // Hard
+  canonInD,
+  mountainKing,
   hanonNo1,
   arpeggioEtude,
   scaleEtude,
