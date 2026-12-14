@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SONGS } from "@/features/songs/catalog";
+import { loadSong } from "@/features/songs/catalog";
 import { resolveKeyboardPress } from "@/features/practice/reach";
 import {
   DEFAULT_MAPPING,
@@ -105,8 +105,8 @@ describe("fitting the layout to a song", () => {
     expect(phrase.every((n) => reach.has(n))).toBe(true);
   });
 
-  it("puts the Canon's ground bass entirely under the left hand", () => {
-    const canon = SONGS.find((s) => s.id === "canon-in-d")!;
+  it("puts the Canon's ground bass entirely under the left hand", async () => {
+    const canon = await loadSong("canon-in-d");
     const fit = fitTwoHand(canon.notes, ["R", "L"]);
     const reach = sectionReach("L", fit.leftStart);
     expect(canon.notes.filter((n) => n.hand === "L").every((n) => reach.has(n.midi))).toBe(true);

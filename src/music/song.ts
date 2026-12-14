@@ -30,7 +30,7 @@ export interface NoteData {
   L: [number, number, number][];
 }
 
-interface SongMeta {
+export interface SongMeta {
   id: string;
   title: string;
   composer: string;
@@ -44,19 +44,36 @@ interface SongMeta {
 }
 
 /**
- * A song, either written by hand in the compact notation below (`right`/`left`)
- * or imported from a published score (`data`).
+ * An imported score's notes, downloaded separately when the song is opened, plus
+ * the summary that song lists show without downloading them.
  */
-export type SongSource = SongMeta & ({ right: string; left?: string; data?: never } | { data: NoteData; right?: never; left?: never });
+export interface NoteLoader {
+  load: () => Promise<NoteData>;
+  summary: NoteSummary;
+}
 
-export interface Song extends SongMeta {
-  notes: SongNote[];
+/** A song written by hand in the compact notation below, one string per hand. */
+export type NotationSource = SongMeta & { right: string; left?: string; data?: never };
+/** A song imported from a published score; its notes load on demand. */
+export type DataSource = SongMeta & { data: NoteLoader; right?: never; left?: never };
+export type SongSource = NotationSource | DataSource;
+
+/** What a song list needs to know about a song's notes, without the notes themselves. */
+export interface NoteSummary {
   hands: Hand[];
   /** Beat at which the last note ends. */
   length: number;
-  bars: number;
   low: number;
   high: number;
+}
+
+/** Everything about a song except its notes: enough for lists and headers. */
+export interface SongInfo extends SongMeta, NoteSummary {
+  bars: number;
+}
+
+export interface Song extends SongInfo {
+  notes: SongNote[];
 }
 
 /**
@@ -135,16 +152,8 @@ const fromData = ({ ticksPerBeat, R, L }: NoteData): SongNote[] =>
     })),
   );
 
-export const buildSong = (src: SongSource): Song => {
-  if (src.data) {
-    const { data, ...meta } = src;
-    const notes = fromData(data).sort((a, b) => a.start - b.start || a.midi - b.midi);
-    if (notes.length === 0) throw new Error(`Song "${src.id}" has no notes`);
-    for (const n of notes) {
-      if (n.midi < PIANO_MIN || n.midi > PIANO_MAX) throw new Error(`Song "${src.id}": note ${n.midi} is off the piano`);
-    }
-    return finishSong(meta, notes, data.L.length ? ["R", "L"] : ["R"]);
-  }
+/** Builds a song written in the compact notation (synchronous: the notes are in the source). */
+export const buildSong = (src: NotationSource): Song => {
   const { right, left, ...meta } = src;
   let r: ReturnType<typeof parseHandWithLength>;
   let l: ReturnType<typeof parseHandWithLength> | undefined;
@@ -162,15 +171,31 @@ export const buildSong = (src: SongSource): Song => {
   return finishSong(meta, notes, left ? ["R", "L"] : ["R"]);
 };
 
-const finishSong = (meta: SongMeta, notes: SongNote[], hands: Hand[]): Song => {
-  const length = Math.max(...notes.map((n) => n.start + n.duration));
-  return {
-    ...meta,
-    notes,
-    hands,
-    length,
-    bars: Math.ceil(length / meta.beatsPerBar - 1e-6),
-    low: Math.min(...notes.map((n) => n.midi)),
-    high: Math.max(...notes.map((n) => n.midi)),
-  };
+/** Builds an imported song once its note data has loaded. */
+export const songFromData = (meta: SongMeta, data: NoteData): Song => {
+  const notes = fromData(data).sort((a, b) => a.start - b.start || a.midi - b.midi);
+  if (notes.length === 0) throw new Error(`Song "${meta.id}" has no notes`);
+  for (const n of notes) {
+    if (n.midi < PIANO_MIN || n.midi > PIANO_MAX) throw new Error(`Song "${meta.id}": note ${n.midi} is off the piano`);
+  }
+  return finishSong(meta, notes, data.L.length ? ["R", "L"] : ["R"]);
 };
+
+/** Song details for lists, from the metadata plus a summary of the notes. */
+export const songInfo = (meta: SongMeta, summary: NoteSummary): SongInfo => ({
+  ...meta,
+  ...summary,
+  bars: Math.ceil(summary.length / meta.beatsPerBar - 1e-6),
+});
+
+export const summariseNotes = (notes: SongNote[], hands: Hand[]): NoteSummary => ({
+  hands,
+  length: Math.max(...notes.map((n) => n.start + n.duration)),
+  low: Math.min(...notes.map((n) => n.midi)),
+  high: Math.max(...notes.map((n) => n.midi)),
+});
+
+const finishSong = (meta: SongMeta, notes: SongNote[], hands: Hand[]): Song => ({
+  ...songInfo(meta, summariseNotes(notes, hands)),
+  notes,
+});

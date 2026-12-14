@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SONGS } from "@/features/songs/catalog";
+import { getSong, loadAllSongs, SONGS } from "@/features/songs/catalog";
 import { buildSong, parseHand } from "./song";
 
 describe("song notation", () => {
@@ -53,8 +53,20 @@ describe("song notation", () => {
 describe("song library", () => {
   it("builds every song (bar lengths and hand lengths are validated on build)", () => {
     expect(SONGS.length).toBeGreaterThan(5);
-    for (const song of SONGS) expect(song.notes.length, song.id).toBeGreaterThan(0);
+    for (const song of SONGS) expect(song.length, song.id).toBeGreaterThan(0);
   });
+
+  it("loads every imported score, and its list summary matches the notes (npm run songs:summaries)", async () => {
+    const loaded = await loadAllSongs();
+    for (const song of loaded) {
+      expect(song.notes.length, song.id).toBeGreaterThan(0);
+      const { hands, length, bars, low, high } = getSong(song.id)!;
+      expect({ hands, length, bars, low, high }, song.id).toEqual({
+        hands: song.hands, length: song.length, bars: song.bars, low: song.low, high: song.high,
+      });
+    }
+  });
+
 
   it("rejects hands of different lengths", () => {
     const base = { id: "t", title: "t", composer: "t", difficulty: "beginner" as const, genre: "study" as const, bpm: 60, beatsPerBar: 4, description: "" };

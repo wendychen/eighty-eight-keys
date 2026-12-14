@@ -135,3 +135,17 @@ test("a saved 'match system' theme from before becomes light", async ({ page }) 
   await expect(page.locator("html")).not.toHaveClass(/dark/);
   await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
 });
+
+test("an imported song downloads its notes on open, and can retry after a failed download", async ({ page }) => {
+  // Fail the first download of Für Elise's notes, as if offline before it was saved.
+  let blocked = true;
+  await page.route(/\/assets\/fur-elise-[\w-]+\.js$/, (route) => (blocked ? route.abort() : route.continue()));
+  await page.goto("/songs/fur-elise");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Für Elise");
+  await expect(page.getByText("Couldn't load this song's notes")).toBeVisible();
+
+  blocked = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("button", { name: "Restart" })).toBeVisible();
+  await expect(page.getByText("Couldn't load this song's notes")).toBeHidden();
+});

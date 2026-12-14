@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "test:e2e": "playwright test",
-    "test:all": "npm run lint && npm test && npm run test:e2e"
+    "test:all": "npm run lint && npm test && npm run test:e2e",
+    "songs:summaries": "node scripts/summarise-song-data.mjs"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.7",

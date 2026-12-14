@@ -4,7 +4,7 @@ import { Portrait } from "@/components/Portrait";
 import { StarRating } from "@/components/StarRating";
 import { DIFFICULTY_LABEL, SONGS } from "@/features/songs/catalog";
 import { surname } from "@/features/songs/portraits";
-import type { Difficulty, Genre, Song } from "@/music/song";
+import type { Difficulty, Genre, SongInfo } from "@/music/song";
 import { useProgress, type SongProgress } from "@/stores/progress";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { AsideSection, PageIntro, WithAside } from "@/components/layout/Page";
@@ -128,7 +128,7 @@ const Songs = () => {
   );
 };
 
-const SongRow = ({ song, number, progress }: { song: Song; number: number; progress?: SongProgress }) => (
+const SongRow = ({ song, number, progress }: { song: SongInfo; number: number; progress?: SongProgress }) => (
   <Link
     to={`/songs/${song.id}`}
     className="group grid grid-cols-[3rem_1fr] items-center gap-x-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[3.25rem_3.5rem_1fr_auto]"

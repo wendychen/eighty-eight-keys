@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SONGS } from "@/features/songs/catalog";
+import { loadAllSongs } from "@/features/songs/catalog";
 import { DEFAULT_MAPPING, fitTwoHand, reachableNotes } from "@/music/keymap";
 import { midiToName } from "@/music/theory";
 import { followSections } from "./follow";
@@ -9,6 +9,8 @@ import { PracticeSession, type TrackedNote } from "./session";
  * Every song × hand choice × mode: with the two-hand laptop layout following the
  * music, every note has a laptop key at the moment it's due.
  */
+const SONGS = await loadAllSongs();
+
 describe("following the music", () => {
   type Mode = "wait" | "play";
   const cases = SONGS.flatMap((song) =>

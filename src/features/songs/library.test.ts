@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PracticeSession } from "@/features/practice/session";
 import { midiToName, nameToMidi } from "@/music/theory";
-import { SONGS } from "./catalog";
+import { loadAllSongs, SONGS } from "./catalog";
 import { contraryScales, hanonExercise, majorScale, whiteStep } from "./library/generate";
+
+const LOADED = await loadAllSongs();
 
 describe("song library", () => {
   it("has at least ten intermediate and hard pieces", () => {
@@ -11,7 +13,7 @@ describe("song library", () => {
   });
 
   it("never asks for the same key twice at the same moment", () => {
-    for (const song of SONGS) {
+    for (const song of LOADED) {
       const seen = new Set<string>();
       for (const n of song.notes) {
         const key = `${n.start.toFixed(6)}:${n.midi}`;
@@ -21,7 +23,7 @@ describe("song library", () => {
     }
   });
 
-  it.each(SONGS.map((s) => [s.id, s] as const))("%s can be played through in wait mode", (_id, song) => {
+  it.each(LOADED.map((s) => [s.id, s] as const))("%s can be played through in wait mode", (_id, song) => {
     const s = new PracticeSession(song, { mode: "wait", hands: song.hands, tempo: 1 });
     // The clock stops at every note in wait mode, so large steps are exact.
     for (let frame = 0; frame < 100_000 && !s.finished; frame++) {
