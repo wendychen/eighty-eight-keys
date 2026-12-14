@@ -38,13 +38,7 @@ export const usePractice = (
     restoreKeys = true,
   }: { restoreKeys?: boolean } = {},
 ) => {
-  // The learner's own laptop-key placement, read during the first render, before any
-  // effect (fitting, following) can move it.
-  const ownStarts = useRef<{ leftStart: number; rightStart: number } | null>(null);
-  if (ownStarts.current === null) {
-    const { leftStart, rightStart } = useSettings.getState();
-    ownStarts.current = { leftStart, rightStart };
-  }
+
   const { mode, tempo, metronome, loop } = settings;
   const handsKey = settings.hands.join();
   const hands = useMemo(() => handsKey.split(",") as Hand[], [handsKey]);
@@ -145,7 +139,7 @@ export const usePractice = (
   // to the song; then follow the music.
   useEffect(() => {
     if (!restoreKeys) return;
-    return () => useSettings.getState().setTwoHandStarts(ownStarts.current!);
+    return () => useSettings.getState().restoreHomeStarts();
   }, [restoreKeys]);
   const setTwoHandStarts = useSettings((st) => st.setTwoHandStarts);
   useEffect(() => {
