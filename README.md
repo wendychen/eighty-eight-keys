@@ -77,3 +77,12 @@ Bar lengths and matching hand lengths are checked when the song loads, and the t
 ## Credits
 
 Piano samples: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See `public/samples/piano/CREDITS.txt`.
+
+## Running with Docker
+
+```sh
+docker compose up -d --build   # http://localhost:8080
+docker compose down
+```
+
+The image runs the tests and the production build, then serves the static files with nginx (with client-side routing and long-lived caching for build assets and samples).

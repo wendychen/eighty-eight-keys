@@ -1,0 +1,7 @@
+services:
+  web:
+    build: .
+    image: eighty-eight-keys
+    ports:
+      - "8080:80"
+    restart: unless-stopped
