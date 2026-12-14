@@ -15,14 +15,14 @@ const ProgressPage = () => {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-10">
       <div>
-        <p className="font-display text-lg italic text-primary">Little by little</p>
-        <h1 className="mt-1 text-4xl font-semibold">Your progress</h1>
+        <p className="smallcaps text-sm text-muted-foreground">Little by little</p>
+        <h1 className="mt-2 text-5xl font-semibold tracking-tight">Your progress</h1>
       </div>
 
       <StatRow />
       <PracticeCalendar />
 
-      <section className="rounded-2xl border bg-card p-5 shadow-soft">
+      <section className="rule-double pt-4">
         <h2 className="mb-4 text-xl font-semibold">Songs</h2>
         {played.length === 0 ? (
           <p className="text-muted-foreground">
@@ -67,7 +67,7 @@ const ProgressPage = () => {
         )}
       </section>
 
-      <section className="rounded-2xl border bg-card p-5 shadow-soft">
+      <section className="rule-double pt-4">
         <h2 className="mb-4 text-xl font-semibold">Lessons</h2>
         <ul className="grid gap-2 sm:grid-cols-2">
           {LESSONS.map((l) => (

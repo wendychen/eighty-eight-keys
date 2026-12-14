@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-    isActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+    "flex h-14 items-center gap-2 border-b-2 px-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-2.5",
+    isActive ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
   );
 
 const NAV = [
@@ -29,18 +29,22 @@ export const AppShell = () => (
     >
       Skip to content
     </a>
-    <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
-        <NavLink to="/" className="mr-2 flex items-center gap-2 rounded-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Eighty-Eight Keys home">
+    <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-sm">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 px-4 sm:gap-3">
+        <NavLink
+          to="/"
+          className="mr-1 flex items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mr-4"
+          aria-label="Eighty-Eight Keys home"
+        >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Piano className="h-4 w-4" />
           </span>
-          <span className="hidden font-display text-lg xl:inline">Eighty-Eight Keys</span>
+          <span className="hidden font-display text-xl tracking-tight xl:inline">Eighty-Eight Keys</span>
         </NavLink>
-        <nav className="flex items-center gap-0.5 sm:gap-1">
+        <nav className="flex items-center">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={navClass} aria-label={label}>
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4 lg:hidden" />
               <span className="hidden lg:inline">{label}</span>
             </NavLink>
           ))}
@@ -52,10 +56,25 @@ export const AppShell = () => (
           <VolumeControl />
         </div>
       </div>
+      <div className="rule-double mx-auto max-w-6xl" />
     </header>
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
       <Outlet />
     </main>
+    <footer className="mx-auto mt-12 w-full max-w-6xl px-4 pb-8">
+      <div className="rule-double" />
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+        Scores from the{" "}
+        <a className="underline underline-offset-2 hover:text-foreground" href="https://www.mutopiaproject.org" target="_blank" rel="noreferrer">
+          Mutopia Project
+        </a>
+        . Portraits are public-domain works via{" "}
+        <a className="underline underline-offset-2 hover:text-foreground" href="https://commons.wikimedia.org" target="_blank" rel="noreferrer">
+          Wikimedia Commons
+        </a>
+        . Piano: Salamander Grand by Alexander Holm (CC BY 3.0). <NavLink className="underline underline-offset-2 hover:text-foreground" to="/credits">All credits</NavLink>
+      </p>
+    </footer>
   </div>
 );
 

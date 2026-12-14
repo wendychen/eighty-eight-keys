@@ -11,6 +11,20 @@ const SOON_SECONDS = 3;
 const COMING_UP_BEATS = 8;
 
 type Starts = { leftStart: number; rightStart: number };
+
+/** Notes with from <= start <= to, from a list sorted by start (binary search). */
+const notesBetween = (notes: TrackedNote[], from: number, to: number) => {
+  let lo = 0;
+  let hi = notes.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (notes[mid].start < from) lo = mid + 1;
+    else hi = mid;
+  }
+  const out: TrackedNote[] = [];
+  for (let i = lo; i < notes.length && notes[i].start <= to; i++) out.push(notes[i]);
+  return out;
+};
 const KEY = { R: "rightStart", L: "leftStart" } as const;
 const OTHER: Record<Hand, Hand> = { R: "L", L: "R" };
 
@@ -32,8 +46,10 @@ export const followSections = (s: PracticeSession, starts: Starts): Starts => {
   const horizon = Math.max(soon, s.time + COMING_UP_BEATS);
   const hands = s.options.hands as Hand[];
 
-  const pendingOf = (hand: Hand) =>
-    s.notes.filter((n) => n.user && n.hand === hand && n.status === "pending" && n.start <= horizon);
+  // Notes are sorted by start, so only look at the window that matters: from a beat
+  // back (play mode's hit window) up to the horizon.
+  const window = notesBetween(s.notes, s.time - 1, horizon);
+  const pendingOf = (hand: Hand) => window.filter((n) => n.user && n.hand === hand && n.status === "pending");
   const onsetOf = (pending: TrackedNote[]) => (pending.length ? Math.min(...pending.map((n) => n.start)) : Infinity);
   const pending = { R: pendingOf("R"), L: pendingOf("L") };
   const onset = { R: onsetOf(pending.R), L: onsetOf(pending.L) };

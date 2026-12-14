@@ -46,7 +46,8 @@ const FreePlay = () => {
     <div className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-6 px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold">Free play</h1>
+          <p className="smallcaps text-sm text-muted-foreground">The open piano</p>
+          <h1 className="mt-2 text-5xl font-semibold tracking-tight">Free play</h1>
           <p className="mt-1 text-muted-foreground">Play anything you like. Hold three or more keys to see the chord name.</p>
         </div>
         <ToggleGroup
@@ -72,7 +73,7 @@ const FreePlay = () => {
         aria-label="Piano (scrolls sideways)"
         className="overflow-x-auto rounded-2xl bg-piano-body p-3 pt-4 shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="mb-3 h-1 rounded-full bg-gradient-to-r from-primary/0 via-primary/60 to-primary/0" />
+        
         <PianoKeyboard
           low={low}
           high={high}
@@ -143,7 +144,7 @@ const NowPlaying = ({ notes, chord }: { notes: number[]; chord?: string }) => {
   }, [notes.join(","), chord]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="flex min-h-16 items-center gap-4 rounded-2xl border bg-card px-5 py-3 shadow-soft" aria-live="polite">
+    <div className="flex min-h-16 items-center gap-4 border-y px-1 py-3" aria-live="polite">
       {shown.notes.length === 0 ? (
         <p className="text-muted-foreground">Press a key to start. The letters on the keys show which computer key plays each note.</p>
       ) : (
@@ -229,7 +230,7 @@ const GuideRow = ({ label, keys }: { label: string; keys: string }) => (
 const ShortcutGuide = () => {
   const layout = useSettings((s) => s.layout);
   return (
-    <details className="rounded-2xl border bg-card px-5 py-4 text-sm shadow-soft">
+    <details className="rule-double pt-4 text-sm">
       <summary className="cursor-pointer font-medium">How the computer keyboard maps to the piano</summary>
       <div className="mt-3 space-y-1 font-mono text-muted-foreground">
         {layout === "two-hand" ? (

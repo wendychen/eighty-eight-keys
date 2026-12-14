@@ -166,7 +166,7 @@ const LessonKeyboard = ({ range = DEFAULT_RANGE, marks }: { range?: [string, str
 };
 
 const Prompt = ({ children, done }: { children: React.ReactNode; done?: boolean }) => (
-  <div className="flex items-start gap-3 rounded-2xl border bg-card p-5 shadow-soft">
+  <div className="flex items-start gap-3 border-y py-5">
     <span
       className={cn(
         "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors",
@@ -203,7 +203,7 @@ const ReadView = ({ step, onDone }: StepProps<ReadStep>) => {
   );
   return (
     <>
-      <div className="rounded-2xl border bg-card p-6 shadow-soft">
+      <div className="rule-double max-w-2xl pt-5">
         <h2 className="text-2xl font-semibold">{step.title}</h2>
         <div className="mt-3 space-y-3 text-muted-foreground">
           {step.body.map((p, i) => (

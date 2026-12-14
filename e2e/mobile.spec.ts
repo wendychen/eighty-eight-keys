@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/lessons", "/songs", "/songs/minuet-in-g", "/play", "/progress"]) {
+for (const path of ["/", "/lessons", "/songs", "/songs/minuet-in-g", "/play", "/progress", "/credits"]) {
   test(`${path} fits a phone screen`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

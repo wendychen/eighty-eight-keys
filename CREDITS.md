@@ -5,6 +5,23 @@
 Salamander Grand Piano V3 by Alexander Holm, licensed under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See `public/samples/piano/CREDITS.txt`.
 
+## Portraits
+
+Public-domain paintings and photographs from Wikimedia Commons, cropped and
+converted to greyscale in `public/portraits/` (the green ink tint is applied in CSS).
+
+| Composer | Work | Source |
+| --- | --- | --- |
+| J. S. Bach | Elias Gottlob Haussmann, 1748 | [Commons](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg) |
+| Ludwig van Beethoven | Joseph Karl Stieler, 1820 | [Commons](https://commons.wikimedia.org/wiki/File:Beethoven.jpg) |
+| W. A. Mozart | Barbara Krafft, 1819 | [Commons](https://commons.wikimedia.org/wiki/File:Wolfgang-amadeus-mozart_1.jpg) |
+| Frédéric Chopin | Louis-Auguste Bisson, 1849 | [Commons](https://commons.wikimedia.org/wiki/File:Frederic_Chopin_photo.jpeg) |
+| Claude Debussy | Nadar, c. 1908 | [Commons](https://commons.wikimedia.org/wiki/File:Claude_Debussy_ca_1908,_foto_av_F%C3%A9lix_Nadar.jpg) |
+| Erik Satie | Henri Manuel, 1920 | [Commons](https://commons.wikimedia.org/wiki/File:Ericsatie.jpg) |
+| Edvard Grieg | Elliott & Fry, 1888 | [Commons](https://commons.wikimedia.org/wiki/File:Edvard_Grieg_(1888)_by_Elliot_and_Fry_-_02.jpg) |
+| Scott Joplin | Unknown photographer, 1903 | [Commons](https://commons.wikimedia.org/wiki/File:Scott_Joplin_19072.jpg) |
+| Johannes Brahms | C. Brasch, 1889 | [Commons](https://commons.wikimedia.org/wiki/File:JohannesBrahms.jpg) |
+
 ## Scores
 
 The complete classical pieces were converted from these

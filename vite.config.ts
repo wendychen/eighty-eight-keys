@@ -17,5 +17,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // The song-wide simulations are CPU-heavy; give slow machines (CI, Docker) room.
+    testTimeout: 60_000,
   },
 });

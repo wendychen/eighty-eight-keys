@@ -8,6 +8,7 @@ import { usePractice, type PracticeStatus } from "@/features/practice/usePractic
 import { DIFFICULTY_LABEL, getSong, SONGS } from "@/features/songs/catalog";
 import type { Hand, Song } from "@/music/song";
 import { useProgress } from "@/stores/progress";
+import { Portrait } from "@/components/Portrait";
 import { StarRating } from "@/components/StarRating";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -76,8 +77,9 @@ const PracticeView = ({ song }: { song: Song }) => {
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
+        <Portrait composer={song.composer} genre={song.genre} title={song.title} className="hidden aspect-[4/5] w-11 shrink-0 sm:block" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-semibold">{song.title}</h1>
+          <h1 className="truncate text-3xl font-semibold tracking-tight">{song.title}</h1>
           <p className="text-sm text-muted-foreground">
             {song.composer} · {DIFFICULTY_LABEL[song.difficulty]} · {song.bars} bars
             {song.source && (
@@ -195,7 +197,7 @@ const Controls = (p: ControlsProps) => {
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="rounded-2xl border bg-card shadow-soft">
+    <div className="border-y">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

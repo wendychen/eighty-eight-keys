@@ -20,12 +20,12 @@ export const StatTile = ({
   detail?: string;
   className?: string;
 }) => (
-  <div className={cn("rounded-2xl border bg-card p-5 shadow-soft", className)}>
+  <div className={cn("border-t-2 border-foreground/70 pt-3", className)}>
     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+      <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
       {label}
     </div>
-    <p className="mt-2 text-4xl font-semibold tabular-nums tracking-tight">{value}</p>
+    <p className="mt-1 font-display text-4xl tabular-nums tracking-tight">{value}</p>
     {detail && <p className="mt-1 text-sm text-muted-foreground">{detail}</p>}
   </div>
 );
@@ -33,7 +33,7 @@ export const StatTile = ({
 export const StatRow = () => {
   const s = useProgressSummary();
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
       <StatTile
         icon={Flame}
         label="Current streak"
@@ -68,9 +68,9 @@ export const PracticeCalendar = () => {
   const count = weeks.flat().filter((d) => d && practised.has(d)).length;
 
   return (
-    <figure className="rounded-2xl border bg-card p-5 shadow-soft">
+    <figure className="rule-double pt-4">
       <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-semibold">Practice calendar</span>
+        <span className="font-display text-xl">Practice calendar</span>
         <span className="text-sm text-muted-foreground">
           {count} {count === 1 ? "day" : "days"} in the last {WEEKS} weeks
         </span>

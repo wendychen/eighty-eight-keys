@@ -53,7 +53,7 @@ export const PracticeStage = ({
           <div className="relative min-h-[140px] flex-1">
             <FallingNotes ref={canvasRef} low={low} high={high} className="absolute inset-0 block h-full w-full" />
           </div>
-          <div className="h-1 bg-gradient-to-r from-primary/0 via-primary/70 to-primary/0" />
+          <div className="h-px bg-primary/60" />
           <PianoKeyboard
             low={low}
             high={high}

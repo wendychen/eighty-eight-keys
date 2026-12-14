@@ -2,13 +2,14 @@ import { expect, test } from "@playwright/test";
 import { trackErrors } from "./helpers";
 
 const PAGES: [string, string | RegExp][] = [
-  ["/", /Pick a song|Welcome back/],
+  ["/", /Pick a piece|Welcome back/],
   ["/lessons", "Lessons"],
   ["/lessons/middle-c", "Middle C and finger numbers"],
   ["/songs", "Songs"],
   ["/songs/gymnopedie-1", "Gymnopédie No. 1"],
   ["/play", "Free play"],
   ["/progress", "Your progress"],
+  ["/credits", "Credits"],
   ["/no-such-page", "404"],
 ];
 
@@ -21,13 +22,29 @@ for (const [path, heading] of PAGES) {
   });
 }
 
-test("the song library filters by level", async ({ page }) => {
+test("the song library filters by style and level", async ({ page }) => {
   await page.goto("/songs");
+  const rows = page.locator('a[href^="/songs/"]');
   await page.getByRole("radio", { name: "Hard" }).click();
-  const cards = page.locator('a[href^="/songs/"]');
-  expect(await cards.count()).toBeGreaterThan(3);
-  await expect(cards.getByText("Beginner", { exact: true })).toHaveCount(0);
-  await expect(cards.getByText("Hard", { exact: true }).first()).toBeVisible();
+  expect(await rows.count()).toBeGreaterThan(3);
+  await expect(rows.filter({ hasText: /Beginner · / })).toHaveCount(0);
+  await expect(rows.filter({ hasText: /Hard · / }).first()).toBeVisible();
+
+  await page.getByRole("radio", { name: "Any level" }).click();
+  await page.getByRole("radio", { name: "Rock" }).click();
+  await expect(rows).toHaveCount(5);
+  await expect(rows.first()).toContainText("Original");
+});
+
+test("composer portraits load, with credits", async ({ page }) => {
+  await page.goto("/credits");
+  const portraits = page.getByRole("img", { name: /^Portrait of / });
+  await expect(portraits).toHaveCount(9);
+  for (const img of await portraits.all()) {
+    await img.scrollIntoViewIfNeeded();
+    expect(await img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(page.getByRole("link", { name: "Elias Gottlob Haussmann, 1748" })).toHaveAttribute("href", /commons\.wikimedia\.org/);
 });
 
 test("light theme by default; the choice survives a reload without a flash", async ({ page }) => {

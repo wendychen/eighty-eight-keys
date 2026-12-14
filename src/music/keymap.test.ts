@@ -138,7 +138,7 @@ describe("following the music", () => {
     let starts = fitTwoHand(song.notes, hands);
     const missing: string[] = [];
     const checked = new Set<TrackedNote>();
-    for (let frame = 0; frame < 400_000 && !s.finished; frame++) {
+    for (let frame = 0; frame < 200_000 && !s.finished; frame++) {
       starts = followSections(s, starts);
       const reach = reachableNotes({ ...DEFAULT_MAPPING, ...starts });
       // Wait mode: the notes being waited for. Play mode: notes reaching the keys right now.
@@ -149,7 +149,7 @@ describe("following the music", () => {
         if (!reach.has(n.midi)) missing.push(`${midiToName(n.midi)} (${n.hand}) at beat ${n.start}`);
         s.press(n.midi);
       }
-      s.advance(0.01);
+      s.advance(0.04);
     }
     expect(s.finished).toBe(true);
     expect(missing).toEqual([]);

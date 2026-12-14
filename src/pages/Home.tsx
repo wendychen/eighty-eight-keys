@@ -1,111 +1,114 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, GraduationCap, Music, Piano } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Portrait } from "@/components/Portrait";
 import { getLesson, LESSONS } from "@/features/lessons/curriculum";
-import { StatRow } from "@/features/progress/ProgressStats";
+import { useProgressSummary } from "@/features/progress/useProgressSummary";
+import { portraitFor, surname } from "@/features/songs/portraits";
 import { DIFFICULTY_LABEL, getSong, SONGS } from "@/features/songs/catalog";
+import type { Song } from "@/music/song";
 import { useProgress } from "@/stores/progress";
+
+/** The next piece worth playing, preferring one with a portrait for the frontispiece. */
+const nextPiece = (stars: Record<string, { bestStars: number } | undefined>): Song =>
+  SONGS.find((s) => (stars[s.id]?.bestStars ?? 0) < 3 && portraitFor(s.composer)) ?? SONGS[0];
 
 const Home = () => {
   const { last, lessons, songs } = useProgress();
+  const summary = useProgressSummary();
   const nextLesson = LESSONS.find((l) => !lessons[l.id]);
   const returning = Boolean(last) || Object.keys(lessons).length > 0 || Object.keys(songs).length > 0;
 
-  // "Continue" points at whatever was opened last.
   const lastSong = last?.kind === "song" ? getSong(last.id) : undefined;
   const lastLesson = last?.kind === "lesson" ? getLesson(last.id) : undefined;
-  const continueCard = lastSong
-    ? { to: `/songs/${lastSong.id}`, eyebrow: "Pick up where you left off", title: lastSong.title, text: `${lastSong.composer} · ${DIFFICULTY_LABEL[lastSong.difficulty]}` }
-    : lastLesson && !lessons[lastLesson.id]
-      ? { to: `/lessons/${lastLesson.id}`, eyebrow: "Pick up where you left off", title: lastLesson.title, text: lastLesson.summary }
-      : nextLesson
-        ? { to: `/lessons/${nextLesson.id}`, eyebrow: returning ? "Your next lesson" : "Start here", title: nextLesson.title, text: nextLesson.summary }
-        : { to: "/songs", eyebrow: "You've finished every lesson", title: "Choose a song", text: "Try something from the intermediate or hard shelf." };
+  const featured = lastSong ?? nextPiece(songs);
+  const portrait = portraitFor(featured.composer);
 
-  const featured = SONGS.filter((s) => (songs[s.id]?.bestStars ?? 0) < 3).slice(0, 3);
+  // Tonight's programme: what to do next, in order.
+  const programme = [
+    lastLesson && !lessons[lastLesson.id]
+      ? { to: `/lessons/${lastLesson.id}`, kind: "Lesson", title: lastLesson.title, note: "pick up where you left off" }
+      : nextLesson
+        ? { to: `/lessons/${nextLesson.id}`, kind: "Lesson", title: nextLesson.title, note: nextLesson.summary }
+        : undefined,
+    { to: `/songs/${featured.id}`, kind: "Piece", title: featured.title, note: `${featured.composer} · ${DIFFICULTY_LABEL[featured.difficulty]}` },
+    ...SONGS.filter((s) => s.id !== featured.id && (songs[s.id]?.bestStars ?? 0) < 3 && s.genre === "rock")
+      .slice(0, 1)
+      .map((s) => ({ to: `/songs/${s.id}`, kind: "Something louder", title: s.title, note: s.description })),
+    { to: "/play", kind: "Free play", title: "The open piano", note: "All 88 keys, chord names as you play." },
+  ].filter(Boolean) as { to: string; kind: string; title: string; note: string }[];
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-10">
-      <section className="grid gap-6 md:grid-cols-[1.3fr_1fr] md:items-end">
-        <div>
-          <p className="font-display text-lg italic text-primary">A calm place to learn the piano</p>
-          <h1 className="mt-2 text-4xl font-semibold leading-tight sm:text-5xl">
-            {returning ? (
-              <>
-                Welcome back.
-                <br />
-                Ready to play?
-              </>
-            ) : (
-              <>
-                Pick a song.
-                <br />
-                Play it in seconds.
-              </>
-            )}
+    <div className="mx-auto w-full max-w-6xl px-4 pt-10">
+      <section className="grid gap-10 md:grid-cols-[1fr_auto] md:items-start">
+        <div className="max-w-xl">
+          <p className="smallcaps text-sm text-muted-foreground">Eighty-Eight Keys · The practice room</p>
+          <h1 className="mt-3 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+            {returning ? "Welcome back." : "Pick a piece. Play it tonight."}
           </h1>
-          <p className="mt-4 max-w-xl text-muted-foreground">
-            Notes fall toward the keys and the music waits for you. Learn with short lessons or jump straight into a song,
-            using your computer keyboard, a touchscreen or a MIDI keyboard.
+          <div className="staff mt-6 h-[29px] w-40" aria-hidden="true" />
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+            Notes fall toward the keys and the music waits for you. Work through the lessons, or open any of{" "}
+            {SONGS.length} pieces, from Mary's little lamb to Debussy, Joplin and a twelve-bar boogie, on your laptop,
+            your phone or a real keyboard.
           </p>
+          {returning && (
+            <p className="mt-6 border-y py-3 text-sm">
+              <Ledger value={`${summary.streak}`} label={summary.streak === 1 ? "day in a row" : "days in a row"} />
+              <Ledger value={`${summary.stars}`} label={`of ${summary.maxStars} stars`} />
+              <Ledger value={`${summary.lessonsDone}/${summary.lessonsTotal}`} label="lessons" last />
+            </p>
+          )}
         </div>
-        <Link
-          to={continueCard.to}
-          className="group rounded-2xl border border-primary/30 bg-card p-6 shadow-soft transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <p className="font-display text-sm italic text-muted-foreground">{continueCard.eyebrow}</p>
-          <p className="mt-1 text-2xl font-semibold">{continueCard.title}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{continueCard.text}</p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-            Continue <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+
+        <Link to={`/songs/${featured.id}`} className="group block w-56 justify-self-center focus-visible:outline-none md:w-64">
+          <Portrait composer={featured.composer} genre={featured.genre} title={featured.title} shape="plate" className="aspect-[4/5] w-full transition-transform duration-500 motion-safe:group-hover:-rotate-1" />
+          <span className="mt-3 block text-center">
+            <span className="smallcaps block text-xs text-muted-foreground">{lastSong ? "Last played" : "Up next"}</span>
+            <span className="block font-display text-xl leading-snug group-hover:text-primary group-focus-visible:underline">
+              {featured.title}
+            </span>
+            <span className="block text-sm text-muted-foreground">
+              {surname(featured.composer)}
+              {portrait && <span className="sr-only">. Portrait: {portrait.credit}</span>}
+            </span>
           </span>
         </Link>
       </section>
 
-      {returning && <StatRow />}
-
-      <section className="grid gap-4 sm:grid-cols-3">
-        <PathCard to="/lessons" icon={GraduationCap} title="Lessons" text={`${LESSONS.length} short lessons, from finding middle C to playing in time.`} />
-        <PathCard to="/songs" icon={Music} title="Songs" text={`${SONGS.length} pieces from beginner to hard, with fingering.`} />
-        <PathCard to="/play" icon={Piano} title="Free play" text="A full 88-key piano that names the chords you play." />
-      </section>
-
-      <section>
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-2xl font-semibold">Try next</h2>
-          <Link to="/songs" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-            All songs
+      <section className="mt-14">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-2xl font-semibold">Tonight's programme</h2>
+          <Link to="/songs" className="text-sm text-primary underline-offset-4 hover:underline">
+            The full repertoire
           </Link>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {featured.map((s) => (
-            <li key={s.id}>
+        <ol className="rule-double mt-3">
+          {programme.map((item, i) => (
+            <li key={item.to} className="border-b">
               <Link
-                to={`/songs/${s.id}`}
-                className="block h-full rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                to={item.to}
+                className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[3rem_10rem_1fr_auto]"
               >
-                <p className="text-xs text-muted-foreground">{DIFFICULTY_LABEL[s.difficulty]}</p>
-                <p className="mt-1 font-display text-lg font-semibold">{s.title}</p>
-                <p className="text-sm text-muted-foreground">{s.composer}</p>
+                <span className="font-display text-2xl text-muted-foreground">{["I", "II", "III", "IV", "V"][i]}.</span>
+                <span className="smallcaps hidden text-xs text-muted-foreground sm:block">{item.kind}</span>
+                <span className="min-w-0">
+                  <span className="block font-display text-xl leading-snug group-hover:text-primary">{item.title}</span>
+                  <span className="block truncate text-sm text-muted-foreground">{item.note}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
               </Link>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
     </div>
   );
 };
 
-const PathCard = ({ to, icon: Icon, title, text }: { to: string; icon: typeof Music; title: string; text: string }) => (
-  <Link
-    to={to}
-    className="group rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-  >
-    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
-      <Icon className="h-5 w-5" />
-    </span>
-    <p className="mt-3 text-lg font-semibold">{title}</p>
-    <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-  </Link>
+const Ledger = ({ value, label, last }: { value: string; label: string; last?: boolean }) => (
+  <span className={last ? "" : "mr-5 border-r pr-5"}>
+    <span className="font-display text-xl tabular-nums">{value}</span> <span className="text-muted-foreground">{label}</span>
+  </span>
 );
 
 export default Home;
