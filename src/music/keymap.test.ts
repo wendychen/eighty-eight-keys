@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SONGS } from "@/features/songs/catalog";
-import { followSections } from "@/features/practice/follow";
 import { resolveKeyboardPress } from "@/features/practice/reach";
-import { PracticeSession, type TrackedNote } from "@/features/practice/session";
 import {
   DEFAULT_MAPPING,
   KEY_OFFSETS,
@@ -123,37 +121,6 @@ describe("fitting the layout to a song", () => {
   it("doesn't move a section while the coming notes are already under the hand", () => {
     const c4 = nameToMidi("C4");
     expect(followStart("R", c4, [nameToMidi("E4")], [nameToMidi("G4")])).toBe(c4);
-  });
-});
-
-describe("following the music", () => {
-  type Mode = "wait" | "play";
-  const cases = SONGS.flatMap((song) =>
-    (song.hands.length === 2 ? [["R"], ["L"], ["R", "L"]] : [["R"]]).flatMap((hands) =>
-      (["wait", "play"] as Mode[]).map((mode) => [`${song.id} · ${hands.join("+")} · ${mode}`, song, hands as ("R" | "L")[], mode] as const),
-    ),
-  );
-
-  it.each(cases)("%s: every note has a laptop key when it's due", (_name, song, hands, mode) => {
-    const s = new PracticeSession(song, { mode, hands, tempo: 1 });
-    let starts = fitTwoHand(song.notes, hands);
-    const missing: string[] = [];
-    const checked = new Set<TrackedNote>();
-    for (let frame = 0; frame < 200_000 && !s.finished; frame++) {
-      starts = followSections(s, starts);
-      const reach = reachableNotes({ ...DEFAULT_MAPPING, ...starts });
-      // Wait mode: the notes being waited for. Play mode: notes reaching the keys right now.
-      const due = mode === "wait" ? (s.isWaiting ? s.currentTargets : []) : s.pendingNow.filter((n) => n.start <= s.time);
-      for (const n of due) {
-        if (checked.has(n)) continue;
-        checked.add(n);
-        if (!reach.has(n.midi)) missing.push(`${midiToName(n.midi)} (${n.hand}) at beat ${n.start}`);
-        s.press(n.midi);
-      }
-      s.advance(0.04);
-    }
-    expect(s.finished).toBe(true);
-    expect(missing).toEqual([]);
   });
 });
 

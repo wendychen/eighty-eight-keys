@@ -23,9 +23,10 @@ describe("song library", () => {
 
   it.each(SONGS.map((s) => [s.id, s] as const))("%s can be played through in wait mode", (_id, song) => {
     const s = new PracticeSession(song, { mode: "wait", hands: song.hands, tempo: 1 });
-    for (let frame = 0; frame < 200_000 && !s.finished; frame++) {
-      for (const n of s.currentTargets) if (s.isWaiting) s.press(n.midi);
-      s.advance(0.02);
+    // The clock stops at every note in wait mode, so large steps are exact.
+    for (let frame = 0; frame < 100_000 && !s.finished; frame++) {
+      if (s.isWaiting) for (const n of s.currentTargets) s.press(n.midi);
+      s.advance(0.5);
     }
     expect(s.finished).toBe(true);
     expect(s.results()).toMatchObject({ hits: song.notes.length, wrong: 0, stars: 3 });
