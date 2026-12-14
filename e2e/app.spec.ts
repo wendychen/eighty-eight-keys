@@ -1,0 +1,120 @@
+import { expect, test } from "@playwright/test";
+import { trackErrors } from "./helpers";
+
+const PAGES: [string, string | RegExp][] = [
+  ["/", /Pick a piece|Welcome back/],
+  ["/lessons", "Lessons"],
+  ["/lessons/middle-c", "Middle C and finger numbers"],
+  ["/songs", "Songs"],
+  ["/songs/gymnopedie-1", "Gymnopédie No. 1"],
+  ["/play", "Free play"],
+  ["/progress", "Your progress"],
+  ["/credits", "Credits"],
+  ["/no-such-page", "404"],
+];
+
+for (const [path, heading] of PAGES) {
+  test(`${path} renders without errors`, async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("the song library filters by style and level", async ({ page }) => {
+  await page.goto("/songs");
+  const rows = page.locator('a[href^="/songs/"]');
+  await page.getByRole("radio", { name: "Hard" }).click();
+  expect(await rows.count()).toBeGreaterThan(3);
+  await expect(rows.filter({ hasText: /Beginner · / })).toHaveCount(0);
+  await expect(rows.filter({ hasText: /Hard · / }).first()).toBeVisible();
+
+  await page.getByRole("radio", { name: "Any level" }).click();
+  await page.getByRole("radio", { name: "Rock" }).click();
+  await expect(rows).toHaveCount(5);
+  await expect(rows.first()).toContainText("Original");
+});
+
+test("composer portraits load, with credits", async ({ page }) => {
+  await page.goto("/credits");
+  const portraits = page.getByRole("img", { name: /^Portrait of / });
+  await expect(portraits).toHaveCount(9);
+  for (const img of await portraits.all()) {
+    await img.scrollIntoViewIfNeeded();
+    expect(await img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(page.getByRole("link", { name: "Elias Gottlob Haussmann, 1748" })).toHaveAttribute("href", /commons\.wikimedia\.org/);
+});
+
+test("light theme by default; the choice survives a reload without a flash", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+
+  // The class must already be there before React runs.
+  let classBeforeApp = "";
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      (window as unknown as { __cls: string }).__cls = document.documentElement.className;
+    });
+  });
+  await page.reload();
+  classBeforeApp = await page.evaluate(() => (window as unknown as { __cls: string }).__cls);
+  expect(classBeforeApp).toContain("dark");
+
+  // Only two states: the next click goes straight back to light.
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+});
+
+test("works offline after the first visit", async ({ page, context }) => {
+  await page.goto("/");
+  await page.mouse.click(5, 200); // loads the piano samples
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload(); // now controlled by the service worker
+  await page.mouse.click(5, 200);
+  await expect(page.getByText("Loading piano…")).toBeHidden({ timeout: 20_000 });
+
+  // Visit a page with portraits so they're cached too.
+  await page.goto("/songs");
+  await expect(page.getByRole("img", { name: /Portrait of Ludwig van Beethoven/ }).first()).toBeVisible();
+
+  await context.setOffline(true);
+  await page.goto("/songs/prelude-in-c");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prelude in C");
+  const portrait = page.getByRole("img", { name: /Portrait of Johann Sebastian Bach/ });
+  await expect(portrait).toBeVisible();
+  expect(await portrait.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await page.mouse.click(5, 200);
+  await expect(page.getByText("Using basic sound")).toBeHidden();
+  await context.setOffline(false);
+});
+
+test("the home page frontispiece is always a real composer portrait", async ({ page }) => {
+  // Last played: an original rock piece, which has no portrait.
+  await page.goto("/songs/garage-riff");
+  await page.goto("/");
+  const frontispiece = page.locator("main section").first().getByRole("img", { name: /^Portrait of / });
+  await expect(frontispiece).toHaveCount(1);
+  await expect(page.getByText("Up next")).toBeVisible();
+  // The programme still continues with the song that was played.
+  await expect(page.getByRole("link", { name: /Garage Riff in E/ })).toBeVisible();
+
+  // Last played: Beethoven, which has a portrait.
+  await page.goto("/songs/fur-elise");
+  await page.goto("/");
+  await expect(page.getByText("Last played")).toBeVisible();
+  await expect(frontispiece).toHaveAttribute("alt", /Beethoven/);
+});
+
+test("a saved 'match system' theme from before becomes light", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("88keys-settings", JSON.stringify({ state: { theme: "system" }, version: 3 }));
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
+});

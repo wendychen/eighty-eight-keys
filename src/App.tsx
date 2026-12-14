@@ -1,27 +1,42 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
+import { AppShell } from "@/components/layout/AppShell";
+import { useApplyTheme } from "@/components/layout/theme";
+import { InputProvider } from "@/input/InputProvider";
+import Credits from "./pages/Credits";
+import FreePlay from "./pages/FreePlay";
+import Home from "./pages/Home";
+import LessonPage from "./pages/Lesson";
+import Lessons from "./pages/Lessons";
 import NotFound from "./pages/NotFound";
+import Practice from "./pages/Practice";
+import ProgressPage from "./pages/ProgressPage";
+import Songs from "./pages/Songs";
 
-const queryClient = new QueryClient();
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
+const App = () => {
+  useApplyTheme();
+  return (
+    <TooltipProvider delayDuration={300}>
+      <InputProvider />
       <Toaster />
-      <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
+          <Route element={<AppShell />}>
+            <Route path="/" element={<Home />} />
+          <Route path="/lessons" element={<Lessons />} />
+          <Route path="/lessons/:lessonId" element={<LessonPage />} />
+          <Route path="/songs" element={<Songs />} />
+          <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/credits" element={<Credits />} />
+            <Route path="/play" element={<FreePlay />} />
+            <Route path="/songs/:songId" element={<Practice />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
-  </QueryClientProvider>
-);
+  );
+};
 
 export default App;

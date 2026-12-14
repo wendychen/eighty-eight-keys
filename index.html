@@ -3,18 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Virtual Piano - 88 Keys</title>
-    <meta name="description" content="Interactive 88-key virtual piano with keyboard shortcuts. Play music directly in your browser with realistic piano sounds." />
-    <meta name="author" content="Lovable" />
-
-    <meta property="og:title" content="e42c0dc0-4f9d-4a63-8b2a-ee8598b4d7b2" />
-    <meta property="og:description" content="Lovable Generated Project" />
+    <meta name="theme-color" content="#F2F7EC" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>Eighty-Eight Keys · Learn piano by playing</title>
+    <meta
+      name="description"
+      content="Learn piano in your browser. Pick a song, follow the falling notes and play along on your computer keyboard, touchscreen or MIDI keyboard."
+    />
+    <meta property="og:title" content="Eighty-Eight Keys" />
+    <meta property="og:description" content="Learn piano by playing real songs, right in your browser." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@lovable_dev" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+    />
+    <script>
+      // Apply the saved theme before first paint so there's no flash. Light is the default.
+      try {
+        if (JSON.parse(localStorage.getItem("88keys-settings") || "{}").state?.theme === "dark")
+          document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
   </head>
 
   <body>

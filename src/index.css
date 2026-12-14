@@ -2,107 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
+/*
+ * Design tokens: "meadow". Fresh grass greens on a pale, sunlit background.
+ * Colours are HSL triplets consumed by tailwind.config.ts (and read directly
+ * by the falling-notes canvas). Light is the default; `.dark` on <html>
+ * switches to a deep forest night.
+ */
 @layer base {
   :root {
-    --background: 220 15% 8%;
-    --foreground: 0 0% 98%;
+    --background: 87 41% 95%;
+    --foreground: 104 23% 16%;
 
-    --card: 220 15% 12%;
-    --card-foreground: 0 0% 98%;
+    --card: 84 56% 98%;
+    --card-foreground: 104 23% 16%;
+    --popover: 84 56% 98%;
+    --popover-foreground: 104 23% 16%;
 
-    --popover: 220 15% 12%;
-    --popover-foreground: 0 0% 98%;
+    --primary: 106 45% 32%;
+    --primary-foreground: 84 56% 98%;
+    --secondary: 90 37% 89%;
+    --secondary-foreground: 104 23% 16%;
+    --muted: 90 37% 89%;
+    --muted-foreground: 102 13% 35%;
+    --accent: 91 39% 86%;
+    --accent-foreground: 104 23% 16%;
 
-    --primary: 210 100% 50%;
-    --primary-foreground: 0 0% 100%;
+    --destructive: 11 54% 50%;
+    --destructive-foreground: 84 56% 98%;
+    --success: 116 37% 36%;
 
-    --secondary: 220 15% 18%;
-    --secondary-foreground: 0 0% 98%;
+    --border: 91 31% 83%;
+    --input: 92 29% 78%;
+    --ring: 106 45% 32%;
+    --radius: 0.875rem;
+    --shadow: 105 32% 22%;
 
-    --muted: 220 15% 18%;
-    --muted-foreground: 0 0% 65%;
+    /* Piano */
+    --key-white: 80 60% 99%;
+    --key-white-pressed: 89 32% 86%;
+    --key-black: 100 23% 15%;
+    --key-black-pressed: 98 17% 26%;
+    --piano-body: 90 34% 86%;
 
-    --accent: 210 100% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 210 100% 50%;
-
-    --radius: 0.5rem;
-    
-    /* Piano-specific tokens */
-    --piano-white-key: 0 0% 98%;
-    --piano-white-key-pressed: 0 0% 88%;
-    --piano-black-key: 0 0% 12%;
-    --piano-black-key-pressed: 0 0% 20%;
-    --piano-body: 25 40% 25%;
-    --piano-shadow: 220 20% 5%;
-    
-    /* Animations */
-    --transition-smooth: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-key: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Hands: sky blue (right), sunflower (left), lilac (played for you) */
+    --hand-right: 206 42% 50%;
+    --hand-left: 40 62% 53%;
+    --hand-auto: 267 33% 66%;
+    /* Text drawn on top of a coloured note */
+    --note-ink: 84 56% 98%;
+    /* Engraved portraits: lights print as paper, darks as ink */
+    --engrave-paper: 84 45% 95%;
+    --engrave-ink: 110 30% 17%;
+    /* Faint print texture */
+    --grain-opacity: 0.5;
   }
 
   .dark {
-    --background: 220 15% 8%;
-    --foreground: 0 0% 98%;
+    --background: 111 17% 8%;
+    --foreground: 92 35% 89%;
 
-    --card: 220 15% 12%;
-    --card-foreground: 0 0% 98%;
+    --card: 114 17% 11%;
+    --card-foreground: 92 35% 89%;
+    --popover: 114 17% 11%;
+    --popover-foreground: 92 35% 89%;
 
-    --popover: 220 15% 12%;
-    --popover-foreground: 0 0% 98%;
+    --primary: 101 42% 56%;
+    --primary-foreground: 111 17% 8%;
+    --secondary: 112 20% 16%;
+    --secondary-foreground: 92 35% 89%;
+    --muted: 112 20% 16%;
+    --muted-foreground: 96 14% 62%;
+    --accent: 101 26% 16%;
+    --accent-foreground: 92 35% 89%;
 
-    --primary: 210 100% 50%;
-    --primary-foreground: 0 0% 100%;
+    --destructive: 11 67% 63%;
+    --destructive-foreground: 111 17% 8%;
+    --success: 103 44% 63%;
 
-    --secondary: 220 15% 18%;
-    --secondary-foreground: 0 0% 98%;
+    --border: 109 19% 18%;
+    --input: 108 19% 21%;
+    --ring: 101 42% 56%;
+    --shadow: 0 0% 0%;
 
-    --muted: 220 15% 18%;
-    --muted-foreground: 0 0% 65%;
+    --key-white: 86 39% 93%;
+    --key-white-pressed: 92 26% 79%;
+    --key-black: 108 17% 6%;
+    --key-black-pressed: 95 22% 15%;
+    --piano-body: 109 18% 12%;
 
-    --accent: 210 100% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 210 100% 50%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --hand-right: 206 58% 68%;
+    --hand-left: 41 68% 65%;
+    --hand-auto: 266 38% 74%;
+    --note-ink: 111 17% 8%;
+    --engrave-paper: 92 25% 72%;
+    --engrave-ink: 111 20% 9%;
+    --grain-opacity: 0.35;
   }
 }
 
@@ -111,7 +105,109 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground antialiased;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+
+  /* Paper grain: a fixed, very faint noise layer instead of gradient washes. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  /* Five hairlines, like an empty music staff. */
+  .staff {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      hsl(var(--foreground) / 0.16) 0 1px,
+      transparent 1px 7px
+    );
+    background-size: 100% 29px;
+    background-repeat: no-repeat;
+  }
+
+  /* Programme-style rules. */
+  .rule-double {
+    border-top: 3px double hsl(var(--foreground) / 0.55);
+  }
+
+  .smallcaps {
+    font-variant: all-small-caps;
+    letter-spacing: 0.08em;
+  }
+
+  /*
+   * Engraved portrait: greyscale photo printed in two tones (paper and ink),
+   * with fine diagonal hatching like a steel engraving.
+   */
+  .engraving {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: hsl(var(--engrave-paper));
+  }
+  .engraving img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+    mix-blend-mode: multiply;
+    filter: grayscale(1) contrast(1.1);
+  }
+  .engraving::before,
+  .engraving::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* Darks become ink. */
+  .engraving::after {
+    background: hsl(var(--engrave-ink));
+    mix-blend-mode: lighten;
+  }
+  /* Hatching shows through the mid-tones. */
+  .engraving::before {
+    z-index: 1;
+    background-image: repeating-linear-gradient(-38deg, hsl(var(--engrave-paper) / 0.55) 0 0.6px, transparent 0.6px 2.4px);
+    mix-blend-mode: screen;
+    opacity: 0.55;
+  }
+}
+
+/* Respect the system "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
