@@ -133,14 +133,14 @@ const Key = memo(({ rect, pressed, mark, shortcut, showName }: KeyProps) => {
       {mark && (
         <div
           className={cn(
-            "absolute inset-x-0.5 bottom-0.5 top-[35%] rounded-b-md opacity-90",
+            "absolute inset-x-0.5 bottom-0.5 top-[35%] rounded-b-md opacity-85 transition-opacity",
             MARK_CLASSES[mark.tone],
             pressed && "opacity-100 brightness-125",
           )}
         />
       )}
       {mark?.finger !== undefined && (
-        <span className="relative mb-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/40 text-[11px] font-bold text-white">
+        <span className="relative mb-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/25 text-[11px] font-bold text-white">
           {mark.finger}
         </span>
       )}

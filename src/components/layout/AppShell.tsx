@@ -1,8 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Cable, Loader2, Music, Piano, Volume2 } from "lucide-react";
+import { Cable, Loader2, Monitor, Moon, Music, Piano, Sun, Volume2 } from "lucide-react";
 import { usePianoLoadState } from "@/audio/usePianoLoadState";
 import { useMidiStatus } from "@/input/useMidiInput";
-import { useSettings } from "@/stores/settings";
+import { useSettings, type ThemePreference } from "@/stores/settings";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,7 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 export const AppShell = () => (
   <div className="flex min-h-screen flex-col">
-    <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
         <NavLink to="/" className="mr-2 flex items-center gap-2 font-semibold">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -33,6 +33,7 @@ export const AppShell = () => (
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <SoundStatus />
+          <ThemeButton />
           <MidiButton />
           <VolumeControl />
         </div>
@@ -56,6 +57,31 @@ const SoundStatus = () => {
   if (state === "failed")
     return <span className="text-xs text-muted-foreground">Using basic sound</span>;
   return null;
+};
+
+const THEME_NEXT: Record<ThemePreference, ThemePreference> = { light: "dark", dark: "system", system: "light" };
+const THEME_ICON = { light: Sun, dark: Moon, system: Monitor };
+const THEME_LABEL = { light: "Light theme", dark: "Dark theme", system: "Match system theme" };
+
+const ThemeButton = () => {
+  const theme = useSettings((s) => s.theme);
+  const setTheme = useSettings((s) => s.setTheme);
+  const Icon = THEME_ICON[theme];
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={() => setTheme(THEME_NEXT[theme])}
+          aria-label={`${THEME_LABEL[theme]} (click to change)`}
+          className="flex h-8 w-8 items-center justify-center rounded-full border text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Icon className="h-4 w-4" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{THEME_LABEL[theme]}</TooltipContent>
+    </Tooltip>
+  );
 };
 
 const MIDI_LABEL = {

@@ -273,7 +273,7 @@ const PracticeView = ({ song }: { song: Song }) => {
         </span>
       </div>
 
-      <div className="relative flex h-[max(400px,calc(100dvh-17rem))] flex-col overflow-hidden rounded-2xl bg-piano-body shadow-2xl">
+      <div className="relative flex h-[max(400px,calc(100dvh-17rem))] flex-col overflow-hidden rounded-2xl bg-piano-body shadow-lifted">
         <div className="flex flex-1 flex-col overflow-x-auto">
           <div className="flex min-w-fit flex-1 flex-col px-3 pb-3">
             {/* The canvas is absolutely positioned so setting its pixel size can't feed back into layout. */}
@@ -326,7 +326,7 @@ interface ControlsProps {
 }
 
 const Controls = (p: ControlsProps) => (
-  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border bg-card px-4 py-3">
+  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border bg-card px-4 py-3 shadow-soft">
     <Segmented
       label="Mode"
       value={p.mode}
@@ -447,8 +447,8 @@ const Overlay = ({
 }) => {
   const navigate = useNavigate();
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-xl">
+    <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/55 p-4 backdrop-blur-[3px]">
+      <div className="w-full max-w-sm rounded-2xl border bg-card p-6 text-center shadow-lifted">
         {status === "finished" && results ? (
           <>
             <StarRating stars={results.stars} className="justify-center [&_svg]:h-8 [&_svg]:w-8" />

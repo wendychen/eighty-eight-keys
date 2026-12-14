@@ -66,6 +66,10 @@ export default {
           auto: "hsl(var(--hand-auto))",
         },
       },
+      boxShadow: {
+        soft: "0 1px 2px hsl(var(--shadow) / 0.06), 0 8px 24px -12px hsl(var(--shadow) / 0.18)",
+        lifted: "0 2px 4px hsl(var(--shadow) / 0.06), 0 18px 40px -18px hsl(var(--shadow) / 0.35)",
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

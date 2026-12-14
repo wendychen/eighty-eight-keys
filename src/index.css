@@ -2,46 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Design tokens. All colours are HSL triplets consumed by tailwind.config.ts. */
+/*
+ * Design tokens: "warm paper". Colours are HSL triplets consumed by
+ * tailwind.config.ts (and read directly by the falling-notes canvas).
+ * Light is the default; `.dark` on <html> switches to warm charcoal.
+ */
 @layer base {
   :root {
-    --background: 230 25% 7%;
-    --foreground: 40 20% 96%;
+    --background: 38 41% 95%;
+    --foreground: 30 13% 20%;
 
-    --card: 230 22% 11%;
-    --card-foreground: 40 20% 96%;
-    --popover: 230 22% 11%;
-    --popover-foreground: 40 20% 96%;
+    --card: 43 100% 99%;
+    --card-foreground: 30 13% 20%;
+    --popover: 43 100% 99%;
+    --popover-foreground: 30 13% 20%;
 
-    --primary: 38 92% 58%;
-    --primary-foreground: 230 30% 8%;
-    --secondary: 230 18% 18%;
-    --secondary-foreground: 40 20% 96%;
-    --muted: 230 18% 16%;
-    --muted-foreground: 230 10% 66%;
-    --accent: 230 18% 20%;
-    --accent-foreground: 40 20% 96%;
+    --primary: 14 46% 56%;
+    --primary-foreground: 43 100% 99%;
+    --secondary: 37 36% 90%;
+    --secondary-foreground: 30 13% 20%;
+    --muted: 37 36% 90%;
+    --muted-foreground: 30 9% 43%;
+    --accent: 36 39% 86%;
+    --accent-foreground: 30 13% 20%;
 
-    --destructive: 0 78% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --success: 152 60% 48%;
+    --destructive: 351 44% 51%;
+    --destructive-foreground: 43 100% 99%;
+    --success: 126 20% 42%;
 
-    --border: 230 18% 19%;
-    --input: 230 18% 19%;
-    --ring: 38 92% 58%;
-    --radius: 0.75rem;
+    --border: 37 30% 85%;
+    --input: 37 30% 82%;
+    --ring: 14 46% 56%;
+    --radius: 0.875rem;
+    --shadow: 30 24% 29%;
 
     /* Piano */
-    --key-white: 40 30% 97%;
-    --key-white-pressed: 40 12% 84%;
-    --key-black: 230 15% 10%;
-    --key-black-pressed: 230 12% 24%;
-    --piano-body: 230 22% 13%;
+    --key-white: 43 100% 99%;
+    --key-white-pressed: 38 35% 85%;
+    --key-black: 28 13% 20%;
+    --key-black-pressed: 28 12% 32%;
+    --piano-body: 37 32% 87%;
 
-    /* Hands: used on keys, falling notes and legends */
-    --hand-right: 205 90% 58%;
-    --hand-left: 152 60% 48%;
-    --hand-auto: 265 40% 62%;
+    /* Hands: keys, falling notes and legends */
+    --hand-right: 210 29% 56%;
+    --hand-left: 127 16% 57%;
+    --hand-auto: 269 17% 66%;
+    /* Text drawn on top of a coloured note */
+    --note-ink: 43 100% 99%;
+  }
+
+  .dark {
+    --background: 30 11% 11%;
+    --foreground: 37 39% 91%;
+
+    --card: 30 11% 14%;
+    --card-foreground: 37 39% 91%;
+    --popover: 30 11% 14%;
+    --popover-foreground: 37 39% 91%;
+
+    --primary: 15 54% 63%;
+    --primary-foreground: 30 11% 11%;
+    --secondary: 30 11% 18%;
+    --secondary-foreground: 37 39% 91%;
+    --muted: 30 11% 18%;
+    --muted-foreground: 33 11% 62%;
+    --accent: 30 12% 20%;
+    --accent-foreground: 37 39% 91%;
+
+    --destructive: 350 52% 61%;
+    --destructive-foreground: 30 11% 11%;
+    --success: 127 23% 64%;
+
+    --border: 30 12% 20%;
+    --input: 30 12% 24%;
+    --ring: 15 54% 63%;
+    --shadow: 0 0% 0%;
+
+    --key-white: 37 42% 93%;
+    --key-white-pressed: 36 27% 80%;
+    --key-black: 30 13% 9%;
+    --key-black-pressed: 28 13% 20%;
+    --piano-body: 27 12% 15%;
+
+    --hand-right: 210 37% 66%;
+    --hand-left: 126 21% 65%;
+    --hand-auto: 269 17% 66%;
+    --note-ink: 30 11% 11%;
   }
 }
 
@@ -51,11 +97,23 @@
   }
 
   html {
+    color-scheme: light;
+  }
+
+  html.dark {
     color-scheme: dark;
   }
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    /* A faint warm wash so large areas don't feel flat. */
+    background-image:
+      radial-gradient(ellipse 80% 50% at 10% -10%, hsl(var(--primary) / 0.07), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, hsl(var(--hand-right) / 0.06), transparent 60%);
+    background-attachment: fixed;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
   }
 
   h1,

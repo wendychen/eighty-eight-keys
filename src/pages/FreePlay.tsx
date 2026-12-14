@@ -65,7 +65,7 @@ const FreePlay = () => {
 
       <NowPlaying notes={playing} chord={chord} />
 
-      <div ref={scrollRef} className="overflow-x-auto rounded-2xl bg-piano-body p-3 pt-4 shadow-2xl">
+      <div ref={scrollRef} className="overflow-x-auto rounded-2xl bg-piano-body p-3 pt-4 shadow-lifted">
         <div className="mb-3 h-1 rounded-full bg-gradient-to-r from-primary/0 via-primary/60 to-primary/0" />
         <PianoKeyboard
           low={low}
@@ -140,7 +140,7 @@ const NowPlaying = ({ notes, chord }: { notes: number[]; chord?: string }) => {
   }, [notes.join(","), chord]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="flex min-h-16 items-center gap-4 rounded-2xl border bg-card px-5 py-3" aria-live="polite">
+    <div className="flex min-h-16 items-center gap-4 rounded-2xl border bg-card px-5 py-3 shadow-soft" aria-live="polite">
       {shown.notes.length === 0 ? (
         <p className="text-muted-foreground">Press a key to start. Try A S D F G on your keyboard.</p>
       ) : (
@@ -173,7 +173,7 @@ const Kbd = ({ children, className }: { children: React.ReactNode; className?: s
 );
 
 const ShortcutGuide = () => (
-  <details className="rounded-2xl border bg-card px-5 py-4 text-sm">
+  <details className="rounded-2xl border bg-card px-5 py-4 text-sm shadow-soft">
     <summary className="cursor-pointer font-medium">How the computer keyboard maps to the piano</summary>
     <div className="mt-3 space-y-1 font-mono text-muted-foreground">
       <p>

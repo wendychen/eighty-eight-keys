@@ -2,13 +2,17 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEFAULT_BASE_OCTAVE, MAX_BASE_OCTAVE, MIN_BASE_OCTAVE } from "@/music/keymap";
 
+export type ThemePreference = "light" | "dark" | "system";
+
 interface SettingsState {
+  theme: ThemePreference;
   volume: number;
   baseOctave: number;
   showNoteNames: boolean;
   showShortcuts: boolean;
   midiEnabled: boolean;
   sustain: boolean;
+  setTheme: (theme: ThemePreference) => void;
   setVolume: (volume: number) => void;
   shiftOctave: (delta: number) => void;
   setShowNoteNames: (show: boolean) => void;
@@ -20,12 +24,14 @@ interface SettingsState {
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
+      theme: "light",
       volume: 0.8,
       baseOctave: DEFAULT_BASE_OCTAVE,
       showNoteNames: true,
       showShortcuts: true,
       midiEnabled: false,
       sustain: false,
+      setTheme: (theme) => set({ theme }),
       setVolume: (volume) => set({ volume }),
       shiftOctave: (delta) =>
         set((s) => ({

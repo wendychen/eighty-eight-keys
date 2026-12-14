@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 type Filter = "all" | Difficulty;
 
 const DIFFICULTY_CLASS: Record<Difficulty, string> = {
-  beginner: "bg-hand-left/15 text-hand-left",
-  easy: "bg-hand-right/15 text-hand-right",
-  intermediate: "bg-primary/15 text-primary",
+  beginner: "bg-hand-left/20 text-foreground/80",
+  easy: "bg-hand-right/20 text-foreground/80",
+  intermediate: "bg-primary/20 text-foreground/80",
 };
 
 const Songs = () => {
@@ -27,7 +27,7 @@ const Songs = () => {
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
       <section className="mb-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
         <div>
-          <p className="mb-3 text-sm font-medium uppercase tracking-widest text-primary">Learn by playing</p>
+          <p className="mb-3 font-display text-lg italic text-primary">A quiet place to learn the piano</p>
           <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">
             Pick a song.
             <br />
@@ -40,10 +40,10 @@ const Songs = () => {
         </div>
         <Link
           to={`/songs/${next.id}`}
-          className="group rounded-2xl border bg-card p-5 transition-colors hover:border-primary/60"
+          className="group rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lifted"
         >
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            {progress[next.id] ? "Keep going" : "Start here"}
+          <p className="font-display text-sm italic text-muted-foreground">
+            {progress[next.id] ? "Pick up where you left off" : "Your first song"}
           </p>
           <p className="mt-1 text-xl font-semibold">{next.title}</p>
           <p className="mt-1 text-sm text-muted-foreground">{next.description}</p>
@@ -83,7 +83,7 @@ const Songs = () => {
 const SongCard = ({ song, progress }: { song: Song; progress?: SongProgress }) => (
   <Link
     to={`/songs/${song.id}`}
-    className="flex h-full flex-col rounded-2xl border bg-card p-5 transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    className="flex h-full flex-col rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
     <div className="mb-3 flex items-center justify-between">
       <Badge variant="secondary" className={cn("border-0", DIFFICULTY_CLASS[song.difficulty])}>
