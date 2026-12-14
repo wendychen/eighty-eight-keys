@@ -7,7 +7,7 @@ for (const theme of ["light", "dark"] as const) {
   for (const path of PAGES) {
     test(`${path} has no accessibility violations (${theme})`, async ({ page }) => {
       await page.addInitScript((t) => {
-        localStorage.setItem("88keys-settings", JSON.stringify({ state: { theme: t }, version: 3 }));
+        localStorage.setItem("88keys-settings", JSON.stringify({ state: { theme: t }, version: 4 }));
       }, theme);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(path);

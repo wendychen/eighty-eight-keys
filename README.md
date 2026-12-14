@@ -16,7 +16,7 @@ Learn piano in the browser by playing real songs. Take short lessons or pick a s
 - **Real piano sound**: Salamander Grand Piano samples, with a synth fallback if they fail to load.
 - **Works offline and installs as an app**: after one visit the app, its songs and the piano sound are cached.
 - **Accessible**: keyboard navigable with visible focus, skip link, reduced-motion support, and no axe-core violations in either theme.
-- **Design**: an "engraved concert hall" look: public-domain composer portraits printed as green-ink engravings, paper grain, staff-line and double-rule ornaments, programme-style lists. Light "meadow" theme by default, with a dark mode and a "match system" option.
+- **Design**: an "engraved concert hall" look: public-domain composer portraits printed as green-ink engravings, paper grain, staff-line and double-rule ornaments, programme-style lists. Light "meadow" theme by default, with a dark mode.
 - **MIDI keyboards**: Web MIDI support (Chrome, Edge, Opera), including velocity and the sustain pedal.
 
 ## Computer keyboard

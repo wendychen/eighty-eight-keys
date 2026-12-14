@@ -50,7 +50,7 @@ test("composer portraits load, with credits", async ({ page }) => {
 test("light theme by default; the choice survives a reload without a flash", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).not.toHaveClass(/dark/);
-  await page.getByRole("button", { name: /^Light theme/ }).click();
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
 
   // The class must already be there before React runs.
@@ -63,6 +63,10 @@ test("light theme by default; the choice survives a reload without a flash", asy
   await page.reload();
   classBeforeApp = await page.evaluate(() => (window as unknown as { __cls: string }).__cls);
   expect(classBeforeApp).toContain("dark");
+
+  // Only two states: the next click goes straight back to light.
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
 test("works offline after the first visit", async ({ page, context }) => {
@@ -103,4 +107,14 @@ test("the home page frontispiece is always a real composer portrait", async ({ p
   await page.goto("/");
   await expect(page.getByText("Last played")).toBeVisible();
   await expect(frontispiece).toHaveAttribute("alt", /Beethoven/);
+});
+
+test("a saved 'match system' theme from before becomes light", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("88keys-settings", JSON.stringify({ state: { theme: "system" }, version: 3 }));
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
 });

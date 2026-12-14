@@ -1,8 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Cable, GraduationCap, Home, LineChart, Loader2, Monitor, Moon, Music, Piano, Sun, Volume2 } from "lucide-react";
+import { Cable, GraduationCap, Home, LineChart, Loader2, Moon, Music, Piano, Sun, Volume2 } from "lucide-react";
 import { usePianoLoadState } from "@/audio/usePianoLoadState";
 import { useMidiStatus } from "@/input/useMidiInput";
-import { useSettings, type ThemePreference } from "@/stores/settings";
+import { useSettings } from "@/stores/settings";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -92,27 +92,26 @@ const SoundStatus = () => {
   return null;
 };
 
-const THEME_NEXT: Record<ThemePreference, ThemePreference> = { light: "dark", dark: "system", system: "light" };
-const THEME_ICON = { light: Sun, dark: Moon, system: Monitor };
-const THEME_LABEL = { light: "Light theme", dark: "Dark theme", system: "Match system theme" };
-
+/** Switches between light and dark. The icon shows the current theme. */
 const ThemeButton = () => {
   const theme = useSettings((s) => s.theme);
   const setTheme = useSettings((s) => s.setTheme);
-  const Icon = THEME_ICON[theme];
+  const next = theme === "light" ? "dark" : "light";
+  const label = `Switch to ${next} theme`;
+  const Icon = theme === "light" ? Sun : Moon;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
-          onClick={() => setTheme(THEME_NEXT[theme])}
-          aria-label={`${THEME_LABEL[theme]} (click to change)`}
+          onClick={() => setTheme(next)}
+          aria-label={label}
           className="flex h-8 w-8 items-center justify-center rounded-full border text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Icon className="h-4 w-4" />
         </button>
       </TooltipTrigger>
-      <TooltipContent>{THEME_LABEL[theme]}</TooltipContent>
+      <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );
 };

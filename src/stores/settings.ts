@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { canShiftOctave, clampStart, cOf, DEFAULT_MAPPING, MAX_OCTAVE, MIN_OCTAVE, type KeyMapping, type LayoutId } from "@/music/keymap";
 
-export type ThemePreference = "light" | "dark" | "system";
+export type ThemePreference = "light" | "dark";
 export type OctaveSection = "base" | "left" | "right";
 
 
@@ -62,14 +62,17 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "88keys-settings",
-      version: 3,
-      // v1: one-row only. v2: two-hand sections by octave (leftOctave/rightOctave). v3: sections start on any white key.
+      version: 4,
+      // v1: one-row only. v2: two-hand sections by octave (leftOctave/rightOctave). v3: sections start on any
+      // white key. v4: the "match system" theme was removed; it becomes the default, light.
       migrate: (persisted) => {
         const old = (persisted ?? {}) as Partial<SettingsState> & { leftOctave?: number; rightOctave?: number };
         const { leftOctave, rightOctave, ...rest } = old;
+        const theme = (rest as { theme?: string }).theme === "dark" ? "dark" : "light";
         return {
           ...DEFAULT_MAPPING,
           ...rest,
+          theme,
           ...(leftOctave !== undefined && { leftStart: cOf(leftOctave) }),
           ...(rightOctave !== undefined && { rightStart: cOf(rightOctave) }),
         } as SettingsState;
