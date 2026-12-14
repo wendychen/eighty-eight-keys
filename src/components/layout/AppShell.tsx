@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Cable, Loader2, Monitor, Moon, Music, Piano, Sun, Volume2 } from "lucide-react";
+import { Cable, GraduationCap, Home, LineChart, Loader2, Monitor, Moon, Music, Piano, Sun, Volume2 } from "lucide-react";
 import { usePianoLoadState } from "@/audio/usePianoLoadState";
 import { useMidiStatus } from "@/input/useMidiInput";
 import { useSettings, type ThemePreference } from "@/stores/settings";
@@ -13,6 +13,14 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
   );
 
+const NAV = [
+  { to: "/", label: "Home", icon: Home, end: true },
+  { to: "/lessons", label: "Lessons", icon: GraduationCap, end: false },
+  { to: "/songs", label: "Songs", icon: Music, end: false },
+  { to: "/play", label: "Free play", icon: Piano, end: false },
+  { to: "/progress", label: "Progress", icon: LineChart, end: false },
+];
+
 export const AppShell = () => (
   <div className="flex min-h-screen flex-col">
     <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur-md">
@@ -21,17 +29,17 @@ export const AppShell = () => (
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Piano className="h-4 w-4" />
           </span>
-          <span className="hidden font-display text-lg sm:inline">Eighty-Eight Keys</span>
+          <span className="hidden font-display text-lg xl:inline">Eighty-Eight Keys</span>
         </NavLink>
-        <nav className="flex items-center gap-1">
-          <NavLink to="/" end className={navClass}>
-            <Music className="h-4 w-4" /> Songs
-          </NavLink>
-          <NavLink to="/play" className={navClass}>
-            <Piano className="h-4 w-4" /> Free play
-          </NavLink>
+        <nav className="flex items-center gap-0.5 sm:gap-1">
+          {NAV.map(({ to, label, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end} className={navClass} aria-label={label}>
+              <Icon className="h-4 w-4" />
+              <span className="hidden lg:inline">{label}</span>
+            </NavLink>
+          ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <SoundStatus />
           <ThemeButton />
           <MidiButton />

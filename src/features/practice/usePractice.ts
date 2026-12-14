@@ -1,0 +1,190 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { piano } from "@/audio/engine";
+import type { KeyMark } from "@/features/keyboard/PianoKeyboard";
+import { noteBus } from "@/input/noteBus";
+import type { Hand, Song } from "@/music/song";
+import { midiToName } from "@/music/theory";
+import type { FallingNotesHandle } from "./FallingNotes";
+import { PracticeSession, type PracticeMode, type SessionResults } from "./session";
+
+export type PracticeStatus = "ready" | "playing" | "paused" | "finished";
+
+export interface PracticeSettings {
+  mode: PracticeMode;
+  hands: Hand[];
+  tempo: number;
+  metronome: boolean;
+  loop?: { startBar: number; endBar: number };
+}
+
+const WRONG_FLASH_MS = 300;
+const ACCOMPANIMENT_VELOCITY = 0.55;
+
+/**
+ * Runs a practice session for the song page and lesson exercises: the clock,
+ * input scoring, accompaniment, metronome, keyboard marks and status text.
+ * Changing mode, hands or loop starts over; tempo and metronome apply live.
+ */
+export const usePractice = (
+  song: Song,
+  settings: PracticeSettings,
+  onFinish?: (results: SessionResults | null) => void,
+) => {
+  const { mode, tempo, metronome, loop } = settings;
+  const handsKey = settings.hands.join();
+  const hands = useMemo(() => handsKey.split(",") as Hand[], [handsKey]);
+
+  const [status, setStatus] = useState<PracticeStatus>("ready");
+  const [results, setResults] = useState<SessionResults | null>(null);
+  const [marks, setMarks] = useState<ReadonlyMap<number, KeyMark>>(new Map());
+  const [progress, setProgress] = useState(0);
+  const [hint, setHint] = useState("");
+
+  const sessionRef = useRef<PracticeSession | null>(null);
+  const canvasRef = useRef<FallingNotesHandle>(null);
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const metronomeRef = useRef(metronome);
+  metronomeRef.current = metronome;
+  const tempoRef = useRef(tempo);
+  tempoRef.current = tempo;
+  const onFinishRef = useRef(onFinish);
+  onFinishRef.current = onFinish;
+  /** midi → time the red "wrong note" flash ends */
+  const wrongFlashes = useRef(new Map<number, number>());
+  const viewKey = useRef("");
+
+  /** Pushes session state into React only when it visibly changes. */
+  const syncView = useCallback((s: PracticeSession) => {
+    const now = performance.now();
+    const next = new Map<number, KeyMark>();
+    for (const n of s.soundingAuto) next.set(n.midi, { tone: "auto" });
+    for (const n of s.currentTargets) next.set(n.midi, { tone: n.hand === "R" ? "right" : "left", finger: n.finger });
+    for (const [midi, until] of wrongFlashes.current) {
+      if (until < now) wrongFlashes.current.delete(midi);
+      else next.set(midi, { tone: "wrong" });
+    }
+    const pct = Math.round(s.progress * 200) / 2;
+    const waitingFor = s.isWaiting
+      ? s.currentTargets.map((n) => midiToName(n.midi) + (n.finger ? ` (finger ${n.finger})` : "")).join(" + ")
+      : "";
+    const bar = Math.min(s.song.bars, Math.max(1, Math.floor(s.time / s.song.beatsPerBar) + 1));
+    const text = waitingFor ? `Play ${waitingFor}` : s.time < s.startBeat ? "Get ready…" : `Bar ${bar} of ${s.song.bars}`;
+    const key = [...next].map(([m, k]) => `${m}${k.tone}${k.finger ?? ""}`).join() + `|${pct}|${text}`;
+    if (key === viewKey.current) return;
+    viewKey.current = key;
+    setMarks(next);
+    setProgress(pct);
+    setHint(text);
+  }, []);
+
+  const newSession = useCallback(() => {
+    piano.stopAll();
+    wrongFlashes.current.clear();
+    const s = new PracticeSession(
+      song,
+      { mode, hands, tempo: tempoRef.current, loop },
+      {
+        onAutoNote: (note, delay, duration) =>
+          piano.scheduleNote(note.midi, piano.now() + delay, duration, ACCOMPANIMENT_VELOCITY),
+        onBeat: (_beat, delay, isCountIn, isDownbeat) => {
+          if (isCountIn || metronomeRef.current) piano.click(piano.now() + delay, isDownbeat);
+        },
+      },
+    );
+    sessionRef.current = s;
+    setResults(null);
+    canvasRef.current?.draw(s);
+    syncView(s);
+    return s;
+  }, [song, mode, hands, loop, syncView]);
+
+  useEffect(() => {
+    newSession();
+    setStatus("ready");
+  }, [newSession]);
+
+  useEffect(() => sessionRef.current?.setTempo(tempo), [tempo]);
+
+  // Stop sound when unmounting.
+  useEffect(() => () => piano.stopAll(), []);
+
+  const start = useCallback(() => {
+    if (statusRef.current === "finished") newSession();
+    setStatus("playing");
+  }, [newSession]);
+
+  const pause = useCallback(() => {
+    if (statusRef.current !== "playing") return;
+    piano.stopAll();
+    setStatus("paused");
+  }, []);
+
+  const togglePlay = useCallback(() => {
+    if (statusRef.current === "playing") pause();
+    else start();
+  }, [start, pause]);
+
+  const restart = useCallback(() => {
+    newSession();
+    setStatus("playing");
+  }, [newSession]);
+
+  // The practice clock.
+  useEffect(() => {
+    if (status !== "playing") return;
+    let last = performance.now();
+    let raf = requestAnimationFrame(function frame(now) {
+      const s = sessionRef.current!;
+      // Clamp so a stalled tab doesn't jump the song forward.
+      s.advance(Math.min(0.1, (now - last) / 1000));
+      last = now;
+      canvasRef.current?.draw(s);
+      syncView(s);
+      if (s.finished) {
+        setStatus("finished");
+        const r = s.options.mode === "listen" ? null : s.results();
+        setResults(r);
+        onFinishRef.current?.(r);
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [status, syncView]);
+
+  // Score key presses from every input.
+  useEffect(
+    () =>
+      noteBus.subscribe((e) => {
+        const s = sessionRef.current;
+        if (e.type !== "on" || !s || statusRef.current !== "playing") return;
+        if (s.press(e.midi) === "wrong") wrongFlashes.current.set(e.midi, performance.now() + WRONG_FLASH_MS);
+      }),
+    [],
+  );
+
+  // Enter plays/pauses; pause when the tab is hidden.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Enter" || e.repeat) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      // Let Enter work normally in form fields and on ordinary buttons (Start, Restart, switches).
+      if (target?.closest("input, [role=combobox], [role=option], [role=listbox]")) return;
+      if (target?.closest("button, a") && !target.closest("[role=radio]")) return;
+      e.preventDefault();
+      togglePlay();
+    };
+    const onVisibility = () => {
+      if (document.hidden) pause();
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [togglePlay, pause]);
+
+  return { status, results, marks, progress, hint, canvasRef, start, togglePlay, restart };
+};

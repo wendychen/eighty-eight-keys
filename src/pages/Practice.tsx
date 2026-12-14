@@ -1,16 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Pause, Play, RotateCcw, Timer } from "lucide-react";
-import { piano } from "@/audio/engine";
-import { PianoKeyboard, type KeyMark } from "@/features/keyboard/PianoKeyboard";
-import { FallingNotes, type FallingNotesHandle } from "@/features/practice/FallingNotes";
+import { PracticeStage } from "@/features/practice/PracticeStage";
 import { practiceRange } from "@/features/practice/range";
-import { PracticeSession, type PracticeMode, type SessionResults } from "@/features/practice/session";
+import type { PracticeMode, SessionResults } from "@/features/practice/session";
+import { usePractice, type PracticeStatus } from "@/features/practice/usePractice";
 import { DIFFICULTY_LABEL, getSong, SONGS } from "@/features/songs/catalog";
-import { noteBus } from "@/input/noteBus";
-import { useActiveNotes } from "@/input/useActiveNotes";
 import type { Hand, Song } from "@/music/song";
-import { midiToName } from "@/music/theory";
 import { useProgress } from "@/stores/progress";
 import { StarRating } from "@/components/StarRating";
 import { Button } from "@/components/ui/button";
@@ -22,7 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import NotFound from "./NotFound";
 
-type Status = "ready" | "playing" | "paused" | "finished";
+type Status = PracticeStatus;
 type HandChoice = "R" | "L" | "both";
 
 const HAND_LIST: Record<HandChoice, Hand[]> = { R: ["R"], L: ["L"], both: ["R", "L"] };
@@ -32,8 +28,6 @@ const MODE_HELP: Record<PracticeMode, string> = {
   listen: "Sit back and hear how the song goes.",
 };
 const PHRASE_BARS = 4;
-const WRONG_FLASH_MS = 300;
-const ACCOMPANIMENT_VELOCITY = 0.55;
 
 const Practice = () => {
   const { songId } = useParams();
@@ -49,14 +43,10 @@ const PracticeView = ({ song }: { song: Song }) => {
   const [tempo, setTempo] = useState(1);
   const [metronome, setMetronome] = useState(false);
   const [loopPhrase, setLoopPhrase] = useState<number | null>(null);
-  const [status, setStatus] = useState<Status>("ready");
-  const [results, setResults] = useState<SessionResults | null>(null);
-  const [marks, setMarks] = useState<ReadonlyMap<number, KeyMark>>(new Map());
-  const [progress, setProgress] = useState(0);
-  const [hint, setHint] = useState("");
 
-  const active = useActiveNotes();
   const recordResult = useProgress((s) => s.recordResult);
+  const touch = useProgress((s) => s.touch);
+  useEffect(() => touch("song", song.id), [touch, song.id]);
   const [low, high] = useMemo(() => practiceRange(song), [song]);
   const phrases = Math.ceil(song.bars / PHRASE_BARS);
   const loop = useMemo(
@@ -67,151 +57,13 @@ const PracticeView = ({ song }: { song: Song }) => {
     [loopPhrase, song.bars],
   );
 
-  const sessionRef = useRef<PracticeSession | null>(null);
-  const canvasRef = useRef<FallingNotesHandle>(null);
-  const statusRef = useRef(status);
-  statusRef.current = status;
-  const metronomeRef = useRef(metronome);
-  metronomeRef.current = metronome;
-  const tempoRef = useRef(tempo);
-  tempoRef.current = tempo;
-  /** midi → time the red "wrong note" flash ends */
-  const wrongFlashes = useRef(new Map<number, number>());
-  const viewKey = useRef("");
-
-  /** Pushes session state into React only when it visibly changes. */
-  const syncView = useCallback((s: PracticeSession) => {
-    const now = performance.now();
-    const next = new Map<number, KeyMark>();
-    for (const n of s.soundingAuto) next.set(n.midi, { tone: "auto" });
-    for (const n of s.currentTargets) next.set(n.midi, { tone: n.hand === "R" ? "right" : "left", finger: n.finger });
-    for (const [midi, until] of wrongFlashes.current) {
-      if (until < now) wrongFlashes.current.delete(midi);
-      else next.set(midi, { tone: "wrong" });
-    }
-    const pct = Math.round(s.progress * 200) / 2;
-    const waitingFor = s.isWaiting
-      ? s.currentTargets.map((n) => midiToName(n.midi) + (n.finger ? ` (finger ${n.finger})` : "")).join(" + ")
-      : "";
-    const bar = Math.min(s.song.bars, Math.max(1, Math.floor(s.time / s.song.beatsPerBar) + 1));
-    const status = waitingFor ? `Play ${waitingFor}` : s.time < s.startBeat ? "Get ready…" : `Bar ${bar} of ${s.song.bars}`;
-    const key = [...next].map(([m, k]) => `${m}${k.tone}${k.finger ?? ""}`).join() + `|${pct}|${status}`;
-    if (key === viewKey.current) return;
-    viewKey.current = key;
-    setMarks(next);
-    setProgress(pct);
-    setHint(status);
-  }, []);
-
-  const newSession = useCallback(() => {
-    piano.stopAll();
-    wrongFlashes.current.clear();
-    const s = new PracticeSession(
-      song,
-      { mode, hands: HAND_LIST[hands], tempo: tempoRef.current, loop },
-      {
-        onAutoNote: (note, delay, duration) =>
-          piano.scheduleNote(note.midi, piano.now() + delay, duration, ACCOMPANIMENT_VELOCITY),
-        onBeat: (_beat, delay, isCountIn, isDownbeat) => {
-          if (isCountIn || metronomeRef.current) piano.click(piano.now() + delay, isDownbeat);
-        },
-      },
-    );
-    sessionRef.current = s;
-    setResults(null);
-    canvasRef.current?.draw(s);
-    syncView(s);
-    return s;
-  }, [song, mode, hands, loop, syncView]);
-
-  // Any change of mode, hands or loop starts over.
-  useEffect(() => {
-    newSession();
-    setStatus("ready");
-  }, [newSession]);
-
-  useEffect(() => sessionRef.current?.setTempo(tempo), [tempo]);
-
-  // Stop sound when leaving the page.
-  useEffect(() => () => piano.stopAll(), []);
-
-  const start = useCallback(() => {
-    if (statusRef.current === "finished") newSession();
-    setStatus("playing");
-  }, [newSession]);
-
-  const togglePlay = useCallback(() => {
-    if (statusRef.current === "playing") {
-      piano.stopAll();
-      setStatus("paused");
-    } else start();
-  }, [start]);
-
-  const restart = useCallback(() => {
-    newSession();
-    setStatus("playing");
-  }, [newSession]);
-
-  // The practice clock.
-  useEffect(() => {
-    if (status !== "playing") return;
-    let last = performance.now();
-    let raf = requestAnimationFrame(function frame(now) {
-      const s = sessionRef.current!;
-      // Clamp so a stalled tab doesn't jump the song forward.
-      s.advance(Math.min(0.1, (now - last) / 1000));
-      last = now;
-      canvasRef.current?.draw(s);
-      syncView(s);
-      if (s.finished) {
-        setStatus("finished");
-        if (mode !== "listen") {
-          const r = s.results();
-          setResults(r);
-          if (!loop) recordResult(song.id, r);
-        }
-        return;
-      }
-      raf = requestAnimationFrame(frame);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [status, syncView, mode, loop, song.id, recordResult]);
-
-  // Score key presses from every input.
-  useEffect(
-    () =>
-      noteBus.subscribe((e) => {
-        const s = sessionRef.current;
-        if (e.type !== "on" || !s || statusRef.current !== "playing") return;
-        if (s.press(e.midi) === "wrong") wrongFlashes.current.set(e.midi, performance.now() + WRONG_FLASH_MS);
-      }),
-    [],
+  const { status, results, marks, progress, hint, canvasRef, start, togglePlay, restart } = usePractice(
+    song,
+    { mode, hands: HAND_LIST[hands], tempo, metronome, loop },
+    (r) => {
+      if (r && !loop) recordResult(song.id, r);
+    },
   );
-
-  // Enter plays/pauses; pause when the tab is hidden.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Enter" || e.repeat) return;
-      const target = e.target instanceof HTMLElement ? e.target : null;
-      // Let Enter work normally in form fields and on ordinary buttons (Start, Restart, switches).
-      if (target?.closest("input, [role=combobox], [role=option], [role=listbox]")) return;
-      if (target?.closest("button, a") && !target.closest("[role=radio]")) return;
-      e.preventDefault();
-      togglePlay();
-    };
-    const onVisibility = () => {
-      if (document.hidden && statusRef.current === "playing") {
-        piano.stopAll();
-        setStatus("paused");
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [togglePlay]);
 
   const nextSong = SONGS[SONGS.indexOf(song) + 1];
 
@@ -219,7 +71,7 @@ const PracticeView = ({ song }: { song: Song }) => {
     <div className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-4 px-4 py-5">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="icon" asChild aria-label="Back to songs">
-          <Link to="/">
+          <Link to="/songs">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
@@ -273,37 +125,25 @@ const PracticeView = ({ song }: { song: Song }) => {
         </span>
       </div>
 
-      <div className="relative flex h-[max(400px,calc(100dvh-17rem))] flex-col overflow-hidden rounded-2xl bg-piano-body shadow-lifted">
-        <div className="flex flex-1 flex-col overflow-x-auto">
-          <div className="flex min-w-fit flex-1 flex-col px-3 pb-3">
-            {/* The canvas is absolutely positioned so setting its pixel size can't feed back into layout. */}
-            <div className="relative min-h-[160px] flex-1">
-              <FallingNotes ref={canvasRef} low={low} high={high} className="absolute inset-0 block h-full w-full" />
-            </div>
-            <div className="h-1 bg-gradient-to-r from-primary/0 via-primary/70 to-primary/0" />
-            <PianoKeyboard
-              low={low}
-              high={high}
-              active={active}
-              marks={marks}
-              noteNames="c-only"
-              minWhiteKeyWidth={30}
-              className="h-40 sm:h-48"
+      <PracticeStage
+        low={low}
+        high={high}
+        marks={marks}
+        canvasRef={canvasRef}
+        className="h-[max(400px,calc(100dvh-17rem))]"
+        overlay={
+          status !== "playing" && (
+            <Overlay
+              status={status}
+              results={results}
+              mode={mode}
+              onStart={start}
+              onRestart={restart}
+              nextSong={nextSong}
             />
-          </div>
-        </div>
-
-        {status !== "playing" && (
-          <Overlay
-            status={status}
-            results={results}
-            mode={mode}
-            onStart={start}
-            onRestart={restart}
-            nextSong={nextSong}
-          />
-        )}
-      </div>
+          )
+        }
+      />
 
       <Legend twoHands={twoHands} />
     </div>
