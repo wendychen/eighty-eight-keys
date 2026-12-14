@@ -14,7 +14,7 @@ Learn piano in the browser by playing real songs. Take short lessons or pick a s
 - **Results and progress**: accuracy, wrong keys, timing and a 1–3 star rating per song; a practice streak, a 16-week practice calendar and "continue where you left off". Everything is saved in the browser.
 - **Free play**: full 88-key piano with chord names, sustain pedal and octave shifting.
 - **Real piano sound**: Salamander Grand Piano samples, with a synth fallback if they fail to load.
-- **Works offline and installs as an app**: after one visit the app, its songs and the piano sound are cached.
+- **Works offline and installs as an app**: after one visit the app, its songs and the piano sound are cached (song notes download in the background once the page is idle, unless the browser asks to save data).
 - **Accessible**: keyboard navigable with visible focus, skip link, reduced-motion support, and no axe-core violations in either theme.
 - **Design**: an "engraved concert hall" look: public-domain composer portraits printed as green-ink engravings, paper grain, staff-line and double-rule ornaments, programme-style lists. Light "meadow" theme by default, with a dark mode.
 - **MIDI keyboards**: Web MIDI support (Chrome, Edge, Opera), including velocity and the sustain pedal.
@@ -81,6 +81,8 @@ src/
 ### Importing complete pieces
 
 See `scripts/import-mutopia/README.md`. Sources and licences are in `CREDITS.md`.
+
+Each imported score's notes are a separate download, fetched when the song is opened, so the first page load stays small (about 170 KB of gzipped JavaScript). Song lists use a summary of each score instead (hands, length, range) from `src/features/songs/data-summaries.json`: run `npm run songs:summaries` after adding or re-converting a score. A unit test fails if the summaries are out of date.
 
 ### Adding a song
 

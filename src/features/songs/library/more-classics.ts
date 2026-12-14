@@ -1,20 +1,5 @@
-import type { NoteData, ScoreSource, SongSource } from "@/music/song";
-import chopinPreludeBMinorData from "../data/chopin-prelude-b-minor.json";
-import raindropPreludeData from "../data/raindrop-prelude.json";
-import chopinPreludeCMinorData from "../data/chopin-prelude-c-minor.json";
-import bethenaData from "../data/bethena.json";
-import breezeFromAlabamaData from "../data/a-breeze-from-alabama.json";
-import easyWinnersData from "../data/the-easy-winners.json";
-import eliteSyncopationsData from "../data/elite-syncopations.json";
-import pineappleRagData from "../data/pineapple-rag.json";
-import searchLightRagData from "../data/search-light-rag.json";
-import sunFlowerSlowDragData from "../data/sun-flower-slow-drag.json";
-import solaceData from "../data/solace.json";
-import sugarCaneData from "../data/sugar-cane.json";
-import hardTimesData from "../data/hard-times.json";
-import homeSweetHomeData from "../data/home-sweet-home.json";
-import loreleyData from "../data/the-loreley.json";
-import oldOakenBucketData from "../data/old-oaken-bucket.json";
+import type { ScoreSource, SongSource } from "@/music/song";
+import { noteData } from "../noteData";
 
 /**
  * More complete public-domain pieces from Mutopia Project editions: Chopin
@@ -29,8 +14,6 @@ const mutopia = (id: number, license: string, credit?: string): ScoreSource => (
   ...(credit && { credit }),
 });
 
-const data = (d: unknown) => d as NoteData;
-
 export const chopinPreludeBMinor: SongSource = {
   id: "chopin-prelude-b-minor",
   title: "Prelude in B minor, Op. 28 No. 6",
@@ -41,7 +24,7 @@ export const chopinPreludeBMinor: SongSource = {
   beatsPerBar: 3,
   description: "The melody sings in the left hand, like a cello, while the right hand answers with soft repeated chords.",
   source: mutopia(469, "Public domain", "Edition Peters"),
-  data: data(chopinPreludeBMinorData),
+  data: noteData("chopin-prelude-b-minor"),
 };
 export const raindropPrelude: SongSource = {
   id: "raindrop-prelude",
@@ -53,7 +36,7 @@ export const raindropPrelude: SongSource = {
   beatsPerBar: 4,
   description: "A repeated A♭ falls like rain on the roof through a gentle song, a stormy middle section and back.",
   source: mutopia(471, "Public domain", "Edition Peters"),
-  data: data(raindropPreludeData),
+  data: noteData("raindrop-prelude"),
 };
 export const chopinPreludeCMinor: SongSource = {
   id: "chopin-prelude-c-minor",
@@ -65,7 +48,7 @@ export const chopinPreludeCMinor: SongSource = {
   beatsPerBar: 4,
   description: "Thirteen bars of slow, solemn chords, from fortissimo to a whisper. Big hands welcome.",
   source: mutopia(472, "Public domain", "Edition Peters"),
-  data: data(chopinPreludeCMinorData),
+  data: noteData("chopin-prelude-c-minor"),
 };
 export const bethena: SongSource = {
   id: "bethena",
@@ -77,7 +60,7 @@ export const bethena: SongSource = {
   beatsPerBar: 3,
   description: "Joplin's most tender piece: a ragtime waltz, syncopation swaying in three.",
   source: mutopia(463, "Public domain", "Original manuscript"),
-  data: data(bethenaData),
+  data: noteData("bethena"),
 };
 export const breezeFromAlabama: SongSource = {
   id: "a-breeze-from-alabama",
@@ -89,7 +72,7 @@ export const breezeFromAlabama: SongSource = {
   beatsPerBar: 2,
   description: "A breezy march-time rag, every strain with its repeats.",
   source: mutopia(485, "Public domain", "Original 1902 edition"),
-  data: data(breezeFromAlabamaData),
+  data: noteData("a-breeze-from-alabama"),
 };
 export const easyWinners: SongSource = {
   id: "the-easy-winners",
@@ -101,7 +84,7 @@ export const easyWinners: SongSource = {
   beatsPerBar: 2,
   description: "A ragtime two-step with a bounce in every bar. Despite the name, not easy.",
   source: mutopia(352, "Public domain", "Original edition"),
-  data: data(easyWinnersData),
+  data: noteData("the-easy-winners"),
 };
 export const eliteSyncopations: SongSource = {
   id: "elite-syncopations",
@@ -113,7 +96,7 @@ export const eliteSyncopations: SongSource = {
   beatsPerBar: 2,
   description: "Sparkling, dance-hall syncopation from 1902.",
   source: mutopia(1540, "Public domain", "John Stark & Son 1902"),
-  data: data(eliteSyncopationsData),
+  data: noteData("elite-syncopations"),
 };
 export const pineappleRag: SongSource = {
   id: "pineapple-rag",
@@ -125,7 +108,7 @@ export const pineappleRag: SongSource = {
   beatsPerBar: 2,
   description: "One of Joplin's brightest rags, with a singing trio section.",
   source: mutopia(1899, "Public domain", "Seminary Music Co. 1908"),
-  data: data(pineappleRagData),
+  data: noteData("pineapple-rag"),
 };
 export const searchLightRag: SongSource = {
   id: "search-light-rag",
@@ -137,7 +120,7 @@ export const searchLightRag: SongSource = {
   beatsPerBar: 2,
   description: "Driving bass, bright right hand: a rag that sweeps like a lighthouse beam.",
   source: mutopia(275, "Public domain", "Original 1907 edition"),
-  data: data(searchLightRagData),
+  data: noteData("search-light-rag"),
 };
 export const sunFlowerSlowDrag: SongSource = {
   id: "sun-flower-slow-drag",
@@ -149,7 +132,7 @@ export const sunFlowerSlowDrag: SongSource = {
   beatsPerBar: 2,
   description: "A slow drag, the lazy, swaying dance of 1901. Take it easy.",
   source: mutopia(465, "Public domain", "Original 1901 edition"),
-  data: data(sunFlowerSlowDragData),
+  data: noteData("sun-flower-slow-drag"),
 };
 export const solace: SongSource = {
   id: "solace",
@@ -161,7 +144,7 @@ export const solace: SongSource = {
   beatsPerBar: 2,
   description: "Joplin's gentle habanera: a slow Latin rhythm in the left hand under a wistful melody.",
   source: mutopia(482, "Public domain", "Original manuscript 1909"),
-  data: data(solaceData),
+  data: noteData("solace"),
 };
 export const sugarCane: SongSource = {
   id: "sugar-cane",
@@ -173,7 +156,7 @@ export const sugarCane: SongSource = {
   beatsPerBar: 2,
   description: "A sweet, rolling rag from 1908, complete with repeats.",
   source: mutopia(467, "Public domain", "Original 1908 edition"),
-  data: data(sugarCaneData),
+  data: noteData("sugar-cane"),
 };
 export const hardTimes: SongSource = {
   id: "hard-times",
@@ -185,7 +168,7 @@ export const hardTimes: SongSource = {
   beatsPerBar: 4,
   description: "A hit of 1854 and still sung today: Foster's melody in the right hand, his own piano introduction and ending, over his bass line.",
   source: mutopia(371, "Public domain", "Foster's melodies"),
-  data: data(hardTimesData),
+  data: noteData("hard-times"),
 };
 export const homeSweetHome: SongSource = {
   id: "home-sweet-home",
@@ -197,7 +180,7 @@ export const homeSweetHome: SongSource = {
   beatsPerBar: 4,
   description: "One of the best-loved songs of the 1800s: the melody over the original piano bass.",
   source: mutopia(435, "Public domain", "19th-century edition"),
-  data: data(homeSweetHomeData),
+  data: noteData("home-sweet-home"),
 };
 export const loreley: SongSource = {
   id: "the-loreley",
@@ -209,7 +192,7 @@ export const loreley: SongSource = {
   beatsPerBar: 6,
   description: "The German folk-song hit about the siren on the Rhine, in a gentle six-eight sway. (One beat = one eighth note.)",
   source: mutopia(438, "Public domain", "19th-century edition"),
-  data: data(loreleyData),
+  data: noteData("the-loreley"),
 };
 export const oldOakenBucket: SongSource = {
   id: "old-oaken-bucket",
@@ -221,5 +204,5 @@ export const oldOakenBucket: SongSource = {
   beatsPerBar: 6,
   description: "A nostalgic parlour song from 1826, rocking in six-eight. (One beat = one eighth note.)",
   source: mutopia(436, "Public domain", "19th-century edition"),
-  data: data(oldOakenBucketData),
+  data: noteData("old-oaken-bucket"),
 };

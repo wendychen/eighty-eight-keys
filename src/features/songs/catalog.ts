@@ -1,4 +1,4 @@
-import { buildSong, type Difficulty, type Song } from "@/music/song";
+import { buildSong, songFromData, songInfo, type Difficulty, type Song, type SongInfo, type SongSource } from "@/music/song";
 import { auClairDeLaLune, mary, odeToJoy, twinkle } from "./library/beginner";
 import { jingleBells } from "./library/easy";
 import { arpeggioEtude, hanonNo1, scaleEtude, stormEtude } from "./library/hard";
@@ -100,7 +100,7 @@ import {
 } from "./library/classics";
 
 /** All songs ship in the public domain. Order is the suggested learning path. */
-export const SONGS: Song[] = [
+const SOURCES: SongSource[] = [
   // Beginner
   mary,
   twinkle,
@@ -218,9 +218,69 @@ export const SONGS: Song[] = [
   arpeggioEtude,
   scaleEtude,
   stormEtude,
-].map(buildSong);
+];
+
+/**
+ * Songs written in the notation are tiny and built straight away. Imported scores
+ * only carry a summary here; their notes download when the song is opened.
+ */
+const BUILT = new Map<string, Song>();
+const LOADING = new Map<string, Promise<Song>>();
+const BY_ID = new Map<string, SongSource>();
+
+const describe = (src: SongSource): SongInfo => {
+  BY_ID.set(src.id, src);
+  if (!src.data) {
+    const song = buildSong(src);
+    BUILT.set(src.id, song);
+    return song;
+  }
+  const { data, ...meta } = src;
+  return songInfo(meta, data.summary);
+};
+
+/** Every song's details, without the notes of imported scores (see loadSong). */
+export const SONGS: SongInfo[] = SOURCES.map(describe);
 
 export const getSong = (id: string) => SONGS.find((s) => s.id === id);
+
+/** A song with its notes; imported scores download them the first time. */
+export const loadSong = (id: string): Promise<Song> => {
+  const built = BUILT.get(id);
+  if (built) return Promise.resolve(built);
+  let loading = LOADING.get(id);
+  if (!loading) {
+    const src = BY_ID.get(id);
+    if (!src?.data) return Promise.reject(new Error(`Unknown song "${id}"`));
+    const { data, ...meta } = src;
+    loading = data.load().then(
+      (notes) => {
+        const song = songFromData(meta, notes);
+        BUILT.set(id, song);
+        return song;
+      },
+      (err) => {
+        LOADING.delete(id); // let a later visit (e.g. back online) try again
+        throw err;
+      },
+    );
+    LOADING.set(id, loading);
+  }
+  return loading;
+};
+
+/** Every song with its notes (for tests). */
+export const loadAllSongs = () => Promise.all(SONGS.map((s) => loadSong(s.id)));
+
+/** A song that is already built (notation songs, or imported ones loaded earlier). */
+export const builtSong = (id: string) => BUILT.get(id);
+
+/**
+ * Fetches every imported score's notes in the background so the whole library
+ * works offline after a visit. The files are only downloaded, not built.
+ */
+export const prefetchSongData = () =>
+  Promise.allSettled(SOURCES.flatMap((s) => (s.data ? [s.data.load()] : [])));
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   beginner: "Beginner",

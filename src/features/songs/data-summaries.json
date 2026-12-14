@@ -1,0 +1,785 @@
+{
+ "a-breeze-from-alabama": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 344,
+  "low": 29,
+  "high": 89
+ },
+ "amazing-grace": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 47,
+  "low": 43,
+  "high": 74
+ },
+ "arabesque-1": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 423,
+  "low": 28,
+  "high": 92
+ },
+ "bethena": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 657,
+  "low": 27,
+  "high": 91
+ },
+ "brahms-lullaby": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 56,
+  "low": 39,
+  "high": 75
+ },
+ "burgmuller-ballade": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 287,
+  "low": 43,
+  "high": 96
+ },
+ "canon-in-d": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 225,
+  "low": 38,
+  "high": 86
+ },
+ "chopin-prelude-a-major": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 50,
+  "low": 33,
+  "high": 85
+ },
+ "chopin-prelude-b-minor": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 76,
+  "low": 35,
+  "high": 78
+ },
+ "chopin-prelude-c-minor": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 52,
+  "low": 24,
+  "high": 75
+ },
+ "chopin-prelude-e-minor": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 104,
+  "low": 28,
+  "high": 84
+ },
+ "clair-de-lune": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 645,
+  "low": 27,
+  "high": 97
+ },
+ "czerny-study-10": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 127,
+  "low": 40,
+  "high": 92
+ },
+ "czerny-study-4": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 193,
+  "low": 38,
+  "high": 98
+ },
+ "czerny-study-7": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 112,
+  "low": 42,
+  "high": 93
+ },
+ "czerny-study-8": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 63.5,
+  "low": 36,
+  "high": 96
+ },
+ "czerny-study-9": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 95.5,
+  "low": 46,
+  "high": 96
+ },
+ "elite-syncopations": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 295.5,
+  "low": 34,
+  "high": 86
+ },
+ "fur-elise": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 376,
+  "low": 33,
+  "high": 100
+ },
+ "greensleeves": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 99,
+  "low": 40,
+  "high": 79
+ },
+ "gymnopedie-1": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 234,
+  "low": 33,
+  "high": 81
+ },
+ "hall-of-the-mountain-king": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 350.03125,
+  "low": 23,
+  "high": 99
+ },
+ "handel-allegro": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 152,
+  "low": 33,
+  "high": 82
+ },
+ "handel-concerto": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 152,
+  "low": 26,
+  "high": 86
+ },
+ "handel-entree": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 79.5,
+  "low": 38,
+  "high": 82
+ },
+ "handel-gavotte": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 83,
+  "low": 36,
+  "high": 83
+ },
+ "handel-impertinence": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 83,
+  "low": 41,
+  "high": 82
+ },
+ "handel-sonatina": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 76,
+  "low": 41,
+  "high": 84
+ },
+ "handel-toccata": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 84,
+  "low": 38,
+  "high": 82
+ },
+ "hard-times": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 99,
+  "low": 32,
+  "high": 87
+ },
+ "haydn-sonata-e-flat-allegro": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 422,
+  "low": 33,
+  "high": 86
+ },
+ "haydn-sonata-e-flat-presto": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 345,
+  "low": 32,
+  "high": 87
+ },
+ "haydn-sonata-g-allegro": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 287,
+  "low": 35,
+  "high": 86
+ },
+ "haydn-sonata-g-presto": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 305,
+  "low": 31,
+  "high": 86
+ },
+ "home-sweet-home": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 99,
+  "low": 36,
+  "high": 77
+ },
+ "hungarian-melody": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 206,
+  "low": 35,
+  "high": 86
+ },
+ "invincible-eagle": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 1247,
+  "low": 33,
+  "high": 98
+ },
+ "king-cotton": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 983,
+  "low": 32,
+  "high": 92
+ },
+ "kuhlau-sonatina-allegro": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 317,
+  "low": 35,
+  "high": 96
+ },
+ "kuhlau-sonatina-andante": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 101,
+  "low": 41,
+  "high": 82
+ },
+ "kuhlau-sonatina-rondo": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 315,
+  "low": 36,
+  "high": 96
+ },
+ "l-adieu": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 166,
+  "low": 45,
+  "high": 93
+ },
+ "la-chasse": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 342,
+  "low": 43,
+  "high": 84
+ },
+ "la-gracieuse": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 48,
+  "low": 41,
+  "high": 101
+ },
+ "la-pastorale": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 170,
+  "low": 43,
+  "high": 91
+ },
+ "la-petite-reunion": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 119,
+  "low": 48,
+  "high": 88
+ },
+ "le-courant-limpide": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 64,
+  "low": 43,
+  "high": 91
+ },
+ "les-sauvages": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 320,
+  "low": 31,
+  "high": 84
+ },
+ "liberty-bell-march": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 1271,
+  "low": 31,
+  "high": 101
+ },
+ "maple-leaf-rag": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 289.5,
+  "low": 32,
+  "high": 92
+ },
+ "march-of-the-wooden-soldiers": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 94.5,
+  "low": 57,
+  "high": 79
+ },
+ "mendelssohn-presto-op102-3": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 565,
+  "low": 29,
+  "high": 84
+ },
+ "mendelssohn-scherzo-e-minor": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 433,
+  "low": 28,
+  "high": 95
+ },
+ "mendelssohn-volkslied": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 336,
+  "low": 28,
+  "high": 82
+ },
+ "minuet-in-g": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 192,
+  "low": 43,
+  "high": 83
+ },
+ "minute-waltz": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 419,
+  "low": 36,
+  "high": 101
+ },
+ "moment-musical-3": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 156,
+  "low": 36,
+  "high": 82
+ },
+ "moonlight-sonata": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 276,
+  "low": 29,
+  "high": 87
+ },
+ "o-come-all-ye-faithful": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 83,
+  "low": 42,
+  "high": 74
+ },
+ "old-oaken-bucket": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 125,
+  "low": 41,
+  "high": 74
+ },
+ "pineapple-rag": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 295.4375,
+  "low": 34,
+  "high": 89
+ },
+ "pleyel-rondo": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 96,
+  "low": 36,
+  "high": 81
+ },
+ "prelude-in-c": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 140,
+  "low": 36,
+  "high": 81
+ },
+ "progres": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 64,
+  "low": 48,
+  "high": 88
+ },
+ "raindrop-prelude": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 356,
+  "low": 28,
+  "high": 82
+ },
+ "rameau-tambourin": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 250,
+  "low": 40,
+  "high": 83
+ },
+ "romanian-folk-dance": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 32,
+  "low": 38,
+  "high": 72
+ },
+ "rondo-alla-turca": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 256,
+  "low": 45,
+  "high": 88
+ },
+ "scarlatti-sonata-c": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 561,
+  "low": 36,
+  "high": 81
+ },
+ "schubert-impromptu-e-flat": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 855,
+  "low": 30,
+  "high": 101
+ },
+ "scriabin-prelude-c": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 101.59895833333334,
+  "low": 24,
+  "high": 93
+ },
+ "search-light-rag": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 295.5,
+  "low": 29,
+  "high": 89
+ },
+ "seasons-august": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 1194,
+  "low": 35,
+  "high": 95
+ },
+ "seasons-february": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 337.5,
+  "low": 29,
+  "high": 93
+ },
+ "solace": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 295.5,
+  "low": 36,
+  "high": 88
+ },
+ "stars-and-stripes-forever": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 847,
+  "low": 32,
+  "high": 92
+ },
+ "sugar-cane": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 288,
+  "low": 34,
+  "high": 94
+ },
+ "sun-flower-slow-drag": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 303.5,
+  "low": 29,
+  "high": 91
+ },
+ "tendre-fleur": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 95,
+  "low": 52,
+  "high": 90
+ },
+ "the-easy-winners": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 303.5,
+  "low": 32,
+  "high": 85
+ },
+ "the-entertainer": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 303.5,
+  "low": 29,
+  "high": 90
+ },
+ "the-gladiator": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 645,
+  "low": 26,
+  "high": 91
+ },
+ "the-loreley": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 100,
+  "low": 38,
+  "high": 78
+ },
+ "transit-of-venus": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 695,
+  "low": 36,
+  "high": 91
+ },
+ "traviata-brindisi": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 577,
+  "low": 34,
+  "high": 94
+ },
+ "traviata-gypsies": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 335,
+  "low": 40,
+  "high": 92
+ },
+ "wanhal-rondo": {
+  "hands": [
+   "R",
+   "L"
+  ],
+  "length": 111,
+  "low": 43,
+  "high": 84
+ }
+}

@@ -5,8 +5,8 @@ import { PracticeStage } from "@/features/practice/PracticeStage";
 import { practiceRange } from "@/features/practice/range";
 import type { PracticeMode, SessionResults } from "@/features/practice/session";
 import { usePractice, type PracticeStatus } from "@/features/practice/usePractice";
-import { DIFFICULTY_LABEL, getSong, SONGS } from "@/features/songs/catalog";
-import type { Hand, Song } from "@/music/song";
+import { builtSong, DIFFICULTY_LABEL, getSong, loadSong, SONGS } from "@/features/songs/catalog";
+import type { Hand, Song, SongInfo } from "@/music/song";
 import { useProgress } from "@/stores/progress";
 import { Portrait } from "@/components/Portrait";
 import { StarRating } from "@/components/StarRating";
@@ -34,10 +34,61 @@ const PHRASE_BARS = 4;
 
 const Practice = () => {
   const { songId } = useParams();
-  const song = songId ? getSong(songId) : undefined;
-  if (!song) return <NotFound />;
-  return <PracticeView key={song.id} song={song} />;
+  const info = songId ? getSong(songId) : undefined;
+  const { song, failed, retry } = useLoadedSong(info?.id);
+  if (!info) return <NotFound />;
+  if (song?.id === info.id) return <PracticeView key={song.id} song={song} />;
+  return <SongLoading info={info} failed={failed} onRetry={retry} />;
 };
+
+/** The song with its notes: imported scores download them on first open. */
+const useLoadedSong = (id: string | undefined) => {
+  const [state, setState] = useState<{ song?: Song; failedId?: string }>(() => ({ song: id ? builtSong(id) : undefined }));
+  useEffect(() => {
+    if (!id) return;
+    let current = true;
+    loadSong(id).then(
+      (song) => current && setState({ song }),
+      () => current && setState({ failedId: id }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [id]);
+  return {
+    song: state.song?.id === id ? state.song : id ? builtSong(id) : undefined,
+    failed: state.failedId === id,
+    // Browsers remember a failed module download for the life of the page, so a retry
+    // has to reload it.
+    retry: () => window.location.reload(),
+  };
+};
+
+const SongLoading = ({ info, failed, onRetry }: { info: SongInfo; failed: boolean; onRetry: () => void }) => (
+  <div className="shell flex flex-1 flex-col gap-3 py-4">
+    <div className="flex items-center gap-3">
+      <BackButton fallback="/songs" label="Back" />
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-3xl font-semibold tracking-tight">{info.title}</h1>
+        <p className="text-sm text-muted-foreground">
+          {info.composer} · {DIFFICULTY_LABEL[info.difficulty]} · {info.bars} bars
+        </p>
+      </div>
+    </div>
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed p-8 text-center" role="status">
+      {failed ? (
+        <>
+          <p className="max-w-md text-muted-foreground">
+            Couldn't load this song's notes. If you're offline, this piece hasn't been saved on this device yet.
+          </p>
+          <Button onClick={onRetry}>Try again</Button>
+        </>
+      ) : (
+        <p className="text-muted-foreground">Loading the notes…</p>
+      )}
+    </div>
+  </div>
+);
 
 const PracticeView = ({ song }: { song: Song }) => {
   const twoHands = song.hands.length === 2;
@@ -169,7 +220,7 @@ const PracticeView = ({ song }: { song: Song }) => {
 };
 
 interface ControlsProps {
-  song: Song;
+  song: SongInfo;
   mode: PracticeMode;
   setMode: (m: PracticeMode) => void;
   hands: HandChoice;
@@ -335,7 +386,7 @@ const Overlay = ({
   mode: PracticeMode;
   onStart: () => void;
   onRestart: () => void;
-  nextSong?: Song;
+  nextSong?: SongInfo;
 }) => {
   const navigate = useNavigate();
   return (

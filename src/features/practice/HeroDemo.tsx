@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PianoKeyboard, type KeyMark } from "@/features/keyboard/PianoKeyboard";
-import { getSong } from "@/features/songs/catalog";
+import { builtSong } from "@/features/songs/catalog";
 import { FallingNotes, type FallingNotesHandle } from "./FallingNotes";
 import { practiceRange } from "./range";
 import { PracticeSession } from "./session";
 
+/** Written in the song notation, so it is built straight away (no download). */
 const DEMO_SONG = "ode-to-joy";
 
 /**
@@ -14,7 +15,7 @@ const DEMO_SONG = "ode-to-joy";
  * and shows a still frame for people who prefer reduced motion.
  */
 export const HeroDemo = ({ className }: { className?: string }) => {
-  const song = useMemo(() => getSong(DEMO_SONG)!, []);
+  const song = useMemo(() => builtSong(DEMO_SONG)!, []);
   const [low, high] = useMemo(() => practiceRange(song), [song]);
   const canvasRef = useRef<FallingNotesHandle>(null);
   const frameRef = useRef<HTMLDivElement>(null);
