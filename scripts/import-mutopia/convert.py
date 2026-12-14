@@ -61,6 +61,60 @@ PIECES = {
     "home-sweet-home": dict(file="homesweet/homeshome.mid", R=["#1", ("fill", "#5")], L=["#6"], unit=1, pickup=1),
     "the-loreley": dict(file="loreley/loreley.mid", R=["#1", ("fill", "#5")], L=["#6"], unit=0.5, pickup=0.5),
     "old-oaken-bucket": dict(file="oaken/oakbucket.mid", R=["#1", ("fill", "#5")], L=["#6"], unit=0.5, pickup=0.5),
+    # More classics: marches, sonatas, dances and studies. Each edition has one upper and one lower
+    # staff; repeats without alternate endings are played once. Hungarian Melody's MIDI has no time signature.
+    "stars-and-stripes-forever": dict(file="stars-and-stripes-forever/TheStarsAndStripesForever.mid", R=["#1"], L=["#2"], unit=1),
+    "liberty-bell-march": dict(file="liberty-bell-march/TheLibertyBell.mid", R=["#1"], L=["#2"], unit=0.5),
+    "the-gladiator": dict(file="the-gladiator/TheGladiator.mid", R=["#1"], L=["#2"], unit=1),
+    "invincible-eagle": dict(file="invincible-eagle/TheInvincibleEagle.mid", R=["#1"], L=["#2"], unit=0.5),
+    "transit-of-venus": dict(file="transit-of-venus/TransitOfVenus.mid", R=["#1"], L=["#2"], unit=0.5),
+    "king-cotton": dict(file="king-cotton/KingCotton.mid", R=["#1"], L=["#2"], unit=0.5),
+    "haydn-sonata-g-allegro": dict(file="haydn-sonata-g-allegro/hob-xvi-27-i-allegro-con-brio.mid", R=["#1"], L=["#2"], unit=1, pickup=0.5),
+    "haydn-sonata-g-presto": dict(file="haydn-sonata-g-presto/hob-xvi-27-iii-presto.mid", R=["#1"], L=["#2"], unit=1, pickup=0.5),
+    "haydn-sonata-e-flat-allegro": dict(file="haydn-sonata-e-flat-allegro/hob-xvi-28-i-allegro-moderato.mid", R=["#1"], L=["#2"], unit=1),
+    "haydn-sonata-e-flat-presto": dict(file="haydn-sonata-e-flat-presto/hob-xvi-28-iii-presto.mid", R=["#1"], L=["#2"], unit=1, pickup=0.5),
+    "handel-toccata": dict(file="handel-toccata/04-toccata.mid", R=["#1"], L=["#2"], unit=1),
+    "handel-allegro": dict(file="handel-allegro/11-allegro.mid", R=["#1"], L=["#2"], unit=1),
+    "handel-concerto": dict(file="handel-concerto/07-concerto.mid", R=["#1"], L=["#2"], unit=1),
+    "handel-gavotte": dict(file="handel-gavotte/03-gavotte.mid", R=["#1"], L=["#2"], unit=1, pickup=1.0),
+    "handel-entree": dict(file="handel-entree/02-entree.mid", R=["#1"], L=["#2"], unit=1, pickup=0.5),
+    "handel-impertinence": dict(file="handel-impertinence/06-impertinence.mid", R=["#1"], L=["#2"], unit=1, pickup=1.0),
+    "les-sauvages": dict(file="les-sauvages/sauvages.mid", R=["#1"], L=["#2"], unit=1),
+    "rameau-tambourin": dict(file="rameau-tambourin/tambourin.mid", R=["#1"], L=["#2"], unit=1, pickup=2.0),
+    "scarlatti-sonata-c": dict(file="scarlatti-sonata-c/ds_sonate_c.mid", R=["#1"], L=["#2"], unit=0.5, pickup=1.5),
+    "romanian-folk-dance": dict(file="romanian-folk-dance/rom_folk_dance_1_bartok.mid", R=["#1"], L=["#2"], unit=1),
+    "kuhlau-sonatina-allegro": dict(file="kuhlau-sonatina-allegro/sonatine-1-allegro.mid", R=["#1"], L=["#2"], unit=1),
+    "kuhlau-sonatina-andante": dict(file="kuhlau-sonatina-andante/sonatine-1-andante.mid", R=["#1"], L=["#2"], unit=0.5, pickup=0.5),
+    "kuhlau-sonatina-rondo": dict(file="kuhlau-sonatina-rondo/sonatine-1-rondo.mid", R=["#1"], L=["#2"], unit=1, pickup=0.5),
+    "march-of-the-wooden-soldiers": dict(file="march-of-the-wooden-soldiers/05MarchOfTheWoodenSoldiers.mid", R=["#1"], L=["#2"], unit=1),
+    "seasons-february": dict(file="seasons-february/Tschaikowsky-op37.2.mid", R=["#1"], L=["#3"], unit=1),
+    "seasons-august": dict(file="seasons-august/Tschaikowsky-op37.8.mid", R=["#1"], L=["#2"], unit=0.5, pickup=1.5),
+    "la-chasse": dict(file="la-chasse/25EF-09.mid", R=["#1"], L=["#2"], unit=0.5, pickup=0.5),
+    "le-courant-limpide": dict(file="le-courant-limpide/25EF-07.mid", R=["#1"], L=["#2"], unit=1),
+    "la-petite-reunion": dict(file="la-petite-reunion/25EF-04.mid", R=["#1"], L=["#2"], unit=1),
+    "progres": dict(file="progres/25EF-06.mid", R=["#1"], L=["#2"], unit=1),
+    "l-adieu": dict(file="l-adieu/25EF-12.mid", R=["#1"], L=["#2"], unit=1, pickup=1.5),
+    "burgmuller-ballade": dict(file="burgmuller-ballade/25EF-15.mid", R=["#1"], L=["#2"], unit=0.5),
+    "tendre-fleur": dict(file="tendre-fleur/25EF-10.mid", R=["#1"], L=["#2"], unit=1),
+    "czerny-study-4": dict(file="czerny-study-4/op840-4.mid", R=["#1"], L=["#2"], unit=1, pickup=1.0),
+    "czerny-study-8": dict(file="czerny-study-8/op840-8.mid", R=["#1"], L=["#2"], unit=1),
+    "czerny-study-9": dict(file="czerny-study-9/op840-9.mid", R=["#1"], L=["#2"], unit=1, trim=True),
+    "czerny-study-10": dict(file="czerny-study-10/op840-10.mid", R=["#1"], L=["#2"], unit=1),
+    "mendelssohn-presto-op102-3": dict(file="mendelssohn-presto-op102-3/SongWW_opus102no3.mid", R=["#1"], L=["#2"], unit=0.5),
+    "mendelssohn-scherzo-e-minor": dict(file="mendelssohn-scherzo-e-minor/mendelssohn-scherzo-eminor.mid", R=["#1"], L=["#2"], unit=1, pickup=0.5),
+    "mendelssohn-volkslied": dict(file="mendelssohn-volkslied/SongWW_opus53no5.mid", R=["#1"], L=["#2"], unit=1, pickup=0.5),
+    "traviata-brindisi": dict(file="traviata-brindisi/Traviata_02.mid", R=["#1"], L=["#2"], unit=0.5),
+    "traviata-gypsies": dict(file="traviata-gypsies/Traviata_11.mid", R=["#1"], L=["#2"], unit=1),
+    "schubert-impromptu-e-flat": dict(file="schubert-impromptu-e-flat/SchubertF-D899-2-Impromptu.mid", R=["#1"], L=["#2"], unit=1, pickup=1.0, trim=True),
+    "moment-musical-3": dict(file="moment-musical-3/MomentsNo3.mid", R=["#1"], L=["#2"], unit=1),
+    "hungarian-melody": dict(file="hungarian-melody/Ungarische.mid", R=["#1"], L=["#2"], unit=1, time=[2, 4]),
+    "scriabin-prelude-c": dict(file="scriabin-prelude-c/Scriabin_prelude_op11no1.mid", R=["#1"], L=["#2"], unit=1, pickup=0.8),
+    "wanhal-rondo": dict(file="wanhal-rondo/wanhal-rondo.mid", R=["#1"], L=["#2"], unit=1),
+    "pleyel-rondo": dict(file="pleyel-rondo/pleyel-menuett.mid", R=["#1"], L=["#2"], unit=1),
+    "la-gracieuse": dict(file="la-gracieuse/25EF-08.mid", R=["#1"], L=["#2"], unit=1),
+    "la-pastorale": dict(file="la-pastorale/25EF-03.mid", R=["#1"], L=["#2"], unit=0.5),
+    "czerny-study-7": dict(file="czerny-study-7/op840-7.mid", R=["#1"], L=["#2"], unit=1),
+    "handel-sonatina": dict(file="handel-sonatina/sonatina-in-b-flat-major.mid", R=["#1"], L=["#2"], unit=1),
 }
 
 FILL_MIN_GAP = 2 * Q  # a voice rest must be at least this long (ticks) to be filled from the piano part
@@ -141,6 +195,13 @@ def convert(base, pid, cfg):
             (keep if n["end"] - n["start"] >= Q // 8 else tiny).append(n)
         result[hand] = keep
 
+    # Leading silence (or a grace note that pushed everything late) before the first real note.
+    if cfg.get("trim"):
+        first = min(n["start"] for hand in "RL" for n in result[hand])
+        for hand in "RL":
+            result[hand] = [{**n, "start": n["start"] - first, "end": n["end"] - first} for n in result[hand]]
+        length -= first
+
     # Same key, same moment in both hands (unison doublings): keep one, prefer the right hand.
     seen = {(n["start"], n["midi"]) for n in result["R"]}
     dup = [n for n in result["L"] if (n["start"], n["midi"]) in seen]
@@ -157,8 +218,9 @@ def convert(base, pid, cfg):
     tpb = round(Q * cfg["unit"])  # ticks per song beat
     pickup = cfg.get("pickup", 0)
     beats_per_bar = None
-    ts = m["tracks"][0]["timesigs"]
-    num, den = ts[0][1], ts[0][2]
+    ts = [t for track in m["tracks"] for t in track["timesigs"]]
+    num, den = cfg["time"] if "time" in cfg else (ts[0][1], ts[0][2])
+    assert len({(a, b) for _, a, b in ts}) <= 1, f"time signature changes: {ts}"
     bar_ticks = round(Q * 4 * num / den)
     shift = (bar_ticks - round(pickup * Q)) % bar_ticks if pickup else 0
 

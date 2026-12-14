@@ -5,7 +5,7 @@ Learn piano in the browser by playing real songs. Take short lessons or pick a s
 ## Features
 
 - **Lessons**: a 10-lesson course in three units, from finding middle C to chords, the left hand, hands together and playing in time. Each lesson mixes short explanations, "find the key" and "hold the chord" exercises, and short pieces.
-- **Song library**: 61 pieces from first-day beginner to hard, across classical, jazz & ragtime, pop, rock, traditional and studies. The classics, Joplin rags, hymns and 19th-century popular songs (Bach, Beethoven, Brahms, Chopin, Debussy, Foster, Grieg, Joplin, Mozart, Pachelbel, Satie, Hanon…) are complete, converted note-for-note from public Mutopia Project editions; the modern jazz, pop and rock pieces are originals written for the app (copyrighted songs aren't included); beginner songs and études have fingering.
+- **Song library**: 113 pieces from first-day beginner to hard, across classical, jazz & ragtime, pop, rock, traditional and studies. The classics, marches, Joplin rags, hymns and 19th-century popular songs (Bach, Beethoven, Brahms, Burgmüller, Chopin, Czerny, Debussy, Foster, Grieg, Handel, Haydn, Joplin, Kuhlau, Mendelssohn, Mozart, Pachelbel, Rameau, Satie, Scarlatti, Schubert, Scriabin, Sousa, Tchaikovsky, Verdi, Hanon…) are complete, converted note-for-note from public Mutopia Project editions; the modern jazz, pop and rock pieces are originals written for the app (copyrighted songs aren't included); beginner songs and études have fingering.
 - **Practice modes**
   - *Wait for me*: the song pauses until you play the right note.
   - *Play along*: the song keeps time and scores your accuracy and timing.

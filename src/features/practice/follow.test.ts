@@ -24,8 +24,12 @@ describe("following the music", () => {
     const missing: string[] = [];
     const checked = new Set<TrackedNote>();
     // Wait mode: the clock stops at every note anyway, so big steps lose nothing.
-    // Play mode: steps well inside the 200 ms timing window.
+    // Play mode: steps well inside the 200 ms timing window, but never past the next
+    // onset: the app re-places the sections every frame (60 a second), so a fast run's
+    // notes each get their own frame.
     const step = mode === "wait" ? 0.5 : 0.1;
+    const onsets = [...new Set(s.notes.filter((n) => n.user).map((n) => n.start))].sort((a, b) => a - b);
+    let nextOnset = 0;
     for (let frame = 0; frame < 100_000 && !s.finished; frame++) {
       const next = followSections(s, starts);
       if (next.leftStart !== starts.leftStart || next.rightStart !== starts.rightStart) {
@@ -39,7 +43,9 @@ describe("following the music", () => {
         if (!reach.has(n.midi)) missing.push(`${midiToName(n.midi)} (${n.hand}) at beat ${n.start}`);
         s.press(n.midi);
       }
-      s.advance(step);
+      while (nextOnset < onsets.length && onsets[nextOnset] <= s.time) nextOnset++;
+      const untilOnset = nextOnset < onsets.length ? (onsets[nextOnset] - s.time) * s.secondsPerBeat + 1e-6 : step;
+      s.advance(mode === "play" ? Math.min(step, Math.max(untilOnset, 1 / 60)) : step);
     }
     expect(s.finished).toBe(true);
     expect(missing).toEqual([]);

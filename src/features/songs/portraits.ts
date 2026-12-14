@@ -26,6 +26,17 @@ const PORTRAITS: Record<string, PortraitInfo> = {
   "Edvard Grieg": p("grieg", "Elliott & Fry, 1888", "Edvard_Grieg_(1888)_by_Elliot_and_Fry_-_02.jpg"),
   "Scott Joplin": p("joplin", "Unknown photographer, 1903", "Scott_Joplin_19072.jpg"),
   "Johannes Brahms": p("brahms", "C. Brasch, 1889", "JohannesBrahms.jpg"),
+  "Joseph Haydn": p("haydn", "Thomas Hardy, 1791", "Joseph_Haydn.jpg"),
+  "George Frideric Handel": p("handel", "Attributed to Balthasar Denner, c. 1726–28", "George_Frideric_Handel_by_Balthasar_Denner.jpg"),
+  "Pyotr Ilyich Tchaikovsky": p("tchaikovsky", "Émile Reutlinger, 1888", "Tchaikovsky_by_Reutlinger.jpg"),
+  "Franz Schubert": p("schubert", "Wilhelm August Rieder, 1875", "Franz_Schubert_by_Wilhelm_August_Rieder_1875.jpg"),
+  "Felix Mendelssohn": p("mendelssohn", "Eduard Magnus, 1846", "Felix_Mendelssohn_Bartholdy_by_Eduard_Magnus_(1833).jpg"),
+  "Giuseppe Verdi": p("verdi", "Giovanni Boldini, 1886", "Giuseppe_Verdi_by_Giovanni_Boldini.jpg"),
+  "Domenico Scarlatti": p("scarlatti", "Domingo Antonio Velasco, 1738", "Retrato_de_Domenico_Scarlatti.jpg"),
+  "Jean-Philippe Rameau": p("rameau", "Attributed to Joseph Aved, c. 1728", "Attribué_à_Joseph_Aved,_Portrait_de_Jean-Philippe_Rameau_(vers_1728)_-_002.jpg"),
+  "Friedrich Burgmüller": p("burgmuller", "Lithograph by Fr. Meyer, c. 1840", "Friedrich_Burgmüller.jpg"),
+  "John Philip Sousa": p("sousa", "Fitz W. Guerin, 1897", "John_Philip_Sousa_by_Guerin,_1897.jpg"),
+  "Alexander Scriabin": p("scriabin", "Louis Velfert, 1915", "Alexander_Scriabin's_portrait.jpeg"),
 };
 
 export const portraitFor = (composer: string): PortraitInfo | undefined => PORTRAITS[composer];
