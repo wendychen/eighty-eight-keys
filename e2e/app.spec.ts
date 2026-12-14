@@ -46,7 +46,7 @@ test("the song library filters by style and level", async ({ page }) => {
 test("composer portraits load, with credits", async ({ page }) => {
   await page.goto("/credits");
   const portraits = page.getByRole("img", { name: /^Portrait of / });
-  await expect(portraits).toHaveCount(9);
+  await expect(portraits).toHaveCount(20);
   for (const img of await portraits.all()) {
     await img.scrollIntoViewIfNeeded();
     expect(await img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
