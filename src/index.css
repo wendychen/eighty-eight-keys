@@ -139,6 +139,14 @@
 }
 
 @layer components {
+  /*
+   * The page column shared by the header, footer and every page, so left and
+   * right edges line up everywhere. Reading pages narrow their text inside it.
+   */
+  .shell {
+    @apply mx-auto w-full max-w-[1500px] px-4 sm:px-6;
+  }
+
   /* Five hairlines, like an empty music staff. */
   .staff {
     background-image: repeating-linear-gradient(

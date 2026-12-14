@@ -23,7 +23,11 @@ const defaultRange = (): RangeId =>
 
 const FreePlay = () => {
   const active = useActiveNotes();
-  const [rangeId, setRangeId] = useState<RangeId>(defaultRange);
+  // Remembered once chosen; until then it suits the screen.
+  const savedRange = useSettings((s) => s.freePlayRange);
+  const setRangeId = useSettings((s) => s.setFreePlayRange);
+  const [initialRange] = useState<RangeId>(defaultRange);
+  const rangeId: RangeId = savedRange ?? initialRange;
   const { low, high } = RANGES[rangeId];
   const { showNoteNames, setShowNoteNames, showShortcuts, setShowShortcuts, sustain, setSustain, setLayout } = useSettings();
   const mapping = useKeyMapping();
@@ -43,7 +47,7 @@ const FreePlay = () => {
   const chord = detectChord(active);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-6 px-4 py-8">
+    <div className="shell flex flex-1 flex-col gap-6 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="smallcaps text-sm text-muted-foreground">The open piano</p>

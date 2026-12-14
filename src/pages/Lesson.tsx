@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Play, RotateCcw } from "lucide-react";
 import { PianoKeyboard, type KeyMark } from "@/features/keyboard/PianoKeyboard";
 import { getLesson, LESSONS } from "@/features/lessons/curriculum";
@@ -14,7 +14,10 @@ import { DEFAULT_LEFT_START, DEFAULT_RIGHT_START, shortcutLabels } from "@/music
 
 /** Read, find and chord steps describe keys from middle C: use the default placement. */
 const useDefaultKeyPlacement = () =>
-  useEffect(() => useSettings.getState().setTwoHandStarts({ leftStart: DEFAULT_LEFT_START, rightStart: DEFAULT_RIGHT_START }), []);
+  useEffect(
+    () => useSettings.getState().setTwoHandStarts({ leftStart: DEFAULT_LEFT_START, rightStart: DEFAULT_RIGHT_START }),
+    [],
+  );
 import { buildSong } from "@/music/song";
 import { nameToMidi, snapRangeToWhiteKeys } from "@/music/theory";
 import { useProgress } from "@/stores/progress";
@@ -22,6 +25,7 @@ import { useKeyMapping, useSettings } from "@/stores/settings";
 import { StarRating } from "@/components/StarRating";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AsideSection, WithAside } from "@/components/layout/Page";
 import NotFound from "./NotFound";
 
 const DEFAULT_RANGE: [string, string] = ["C3", "C6"];
@@ -35,7 +39,22 @@ const LessonPage = () => {
 };
 
 const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
-  const [index, setIndex] = useState(0);
+  // The step lives in the address (?step=3, 1-based) so Back and reload return to it.
+  const [params, setParams] = useSearchParams();
+  const requested = Number(params.get("step") ?? "1") - 1;
+  const index = Number.isInteger(requested) && requested >= 0 && requested < lesson.steps.length ? requested : 0;
+  const setIndex = useCallback(
+    (update: (i: number) => number) =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set("step", String(update(index) + 1));
+          return next;
+        },
+        { replace: true },
+      ),
+    [setParams, index],
+  );
   const [stepDone, setStepDone] = useState(false);
   const [finished, setFinished] = useState(false);
   const completeLesson = useProgress((s) => s.completeLesson);
@@ -44,14 +63,8 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
   const isLast = index === lesson.steps.length - 1;
 
   useEffect(() => touch("lesson", lesson.id), [touch, lesson.id]);
-  // Remember the learner's own laptop-key placement (read before any step moves it)
-  // and put it back when they leave the lesson.
-  const ownStarts = useRef<{ leftStart: number; rightStart: number } | null>(null);
-  if (ownStarts.current === null) {
-    const { leftStart, rightStart } = useSettings.getState();
-    ownStarts.current = { leftStart, rightStart };
-  }
-  useEffect(() => () => useSettings.getState().setTwoHandStarts(ownStarts.current!), []);
+  // Put the learner's own laptop-key placement back when they leave the lesson.
+  useEffect(() => () => useSettings.getState().restoreHomeStarts(), []);
 
   const next = useCallback(() => {
     if (isLast) {
@@ -61,7 +74,7 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
       setIndex((i) => i + 1);
       setStepDone(false);
     }
-  }, [isLast, completeLesson, lesson.id]);
+  }, [isLast, completeLesson, lesson.id, setIndex]);
 
   // Enter continues once a step is done (play steps use Enter for start/pause instead).
   useEffect(() => {
@@ -80,16 +93,18 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
   const nextLesson = LESSONS[LESSONS.indexOf(lesson) + 1];
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-6">
-      <div className="flex items-center gap-3">
+    <div className="shell flex flex-1 flex-col gap-6 py-6">
+      <div className="flex items-center gap-3 border-b pb-4">
         <Button variant="ghost" size="icon" asChild aria-label="Back to lessons">
           <Link to="/lessons">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted-foreground">{lesson.unit}</p>
-          <h1 className="truncate text-2xl font-semibold">{lesson.title}</h1>
+          <p className="smallcaps text-xs text-muted-foreground">
+            Lesson {LESSONS.indexOf(lesson) + 1} of {LESSONS.length} · {lesson.unit}
+          </p>
+          <h1 className="truncate text-3xl font-semibold tracking-tight">{lesson.title}</h1>
         </div>
         <ol className="flex items-center gap-1.5" aria-label={`Step ${index + 1} of ${lesson.steps.length}`}>
           {lesson.steps.map((_, i) => (
@@ -108,23 +123,63 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
       {finished ? (
         <LessonComplete lesson={lesson} nextLesson={nextLesson} />
       ) : (
-        <>
-          <StepView key={index} step={step} lessonId={lesson.id} index={index} onDone={markDone} />
-          <div className="flex items-center justify-end gap-3">
-            {!stepDone && step.kind !== "read" && (
-              <button type="button" onClick={next} className="rounded text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                Skip this step
-              </button>
-            )}
-            <Button onClick={next} disabled={!stepDone} size="lg">
-              {isLast ? "Finish lesson" : "Continue"} <ArrowRight className="ml-1 h-4 w-4" />
-            </Button>
+        <WithAside hideAsideOnMobile aside={<LessonOutline lesson={lesson} index={index} />}>
+          <div className="flex flex-col gap-5">
+            <StepView key={index} step={step} lessonId={lesson.id} index={index} onDone={markDone} />
+            <div className="flex items-center justify-end gap-3">
+              {!stepDone && step.kind !== "read" && (
+                <button
+                  type="button"
+                  onClick={next}
+                  className="rounded text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Skip this step
+                </button>
+              )}
+              <Button onClick={next} disabled={!stepDone} size="lg">
+                {isLast ? "Finish lesson" : "Continue"} <ArrowRight className="ml-1 h-4 w-4" />
+              </Button>
+            </div>
           </div>
-        </>
+        </WithAside>
       )}
     </div>
   );
 };
+
+const STEP_KIND: Record<LessonStep["kind"], string> = { read: "Read", find: "Find", chord: "Chord", play: "Play" };
+
+/** One line per step: what it asks of you. */
+const stepSummary = (step: LessonStep) => (step.kind === "read" ? step.title : step.prompt);
+
+/** The lesson at a glance, beside the current step. */
+const LessonOutline = ({ lesson, index }: { lesson: Lesson; index: number }) => (
+  <AsideSection title="In this lesson">
+    <ol className="space-y-3 text-sm">
+      {lesson.steps.map((step, i) => (
+        <li key={i} aria-current={i === index ? "step" : undefined} className="flex gap-3">
+          <span
+            className={cn(
+              "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] tabular-nums",
+              i < index
+                ? "bg-primary text-primary-foreground"
+                : i === index
+                  ? "ring-2 ring-primary"
+                  : "bg-secondary text-muted-foreground",
+            )}
+          >
+            {i < index ? <Check className="h-3 w-3" /> : i + 1}
+          </span>
+          <span className={cn("min-w-0", i === index ? "text-foreground" : "text-muted-foreground")}>
+            <span className="smallcaps mr-1.5 text-[11px]">{STEP_KIND[step.kind]}</span>
+            {stepSummary(step)}
+          </span>
+        </li>
+      ))}
+    </ol>
+    <p className="mt-5 text-xs text-muted-foreground">About {lesson.minutes} minutes.</p>
+  </AsideSection>
+);
 
 interface StepProps<S extends LessonStep> {
   step: S;
@@ -145,7 +200,13 @@ const StepView = ({ step, lessonId, index, onDone }: StepProps<LessonStep> & { l
 };
 
 /** Keyboard for read / find / chord steps, with computer-key labels if enabled. */
-const LessonKeyboard = ({ range = DEFAULT_RANGE, marks }: { range?: [string, string]; marks?: ReadonlyMap<number, KeyMark> }) => {
+const LessonKeyboard = ({
+  range = DEFAULT_RANGE,
+  marks,
+}: {
+  range?: [string, string];
+  marks?: ReadonlyMap<number, KeyMark>;
+}) => {
   const active = useActiveNotes();
   const mapping = useKeyMapping();
   const showShortcuts = useSettings((s) => s.showShortcuts);
@@ -210,7 +271,7 @@ const ReadView = ({ step, onDone }: StepProps<ReadStep>) => {
   );
   return (
     <>
-      <div className="rule-double max-w-2xl pt-5">
+      <div className="max-w-2xl">
         <h2 className="text-2xl font-semibold">{step.title}</h2>
         <div className="mt-3 space-y-3 text-muted-foreground">
           {step.body.map((p, i) => (
@@ -277,7 +338,9 @@ const FindView = ({ step, onDone }: StepProps<FindStep>) => {
         } else {
           const already = step.distinct && sofar.includes(e.midi);
           setMessage({
-            text: already ? "You've found that one. Try a different one." : `That's ${describeKey(e.midi)}. Look for ${target.label}.`,
+            text: already
+              ? "You've found that one. Try a different one."
+              : `That's ${describeKey(e.midi)}. Look for ${target.label}.`,
             good: false,
           });
           flash(e.midi, "wrong");
@@ -304,7 +367,11 @@ const FindView = ({ step, onDone }: StepProps<FindStep>) => {
                 key={i}
                 className={cn(
                   "rounded-full px-3 py-1 text-sm font-medium transition-colors",
-                  i < found.length ? "bg-primary text-primary-foreground" : i === found.length ? "bg-secondary ring-2 ring-primary/40" : "bg-secondary text-muted-foreground",
+                  i < found.length
+                    ? "bg-primary text-primary-foreground"
+                    : i === found.length
+                      ? "bg-secondary ring-2 ring-primary/40"
+                      : "bg-secondary text-muted-foreground",
                 )}
               >
                 {t.label}
@@ -312,7 +379,10 @@ const FindView = ({ step, onDone }: StepProps<FindStep>) => {
             ))}
           </div>
         )}
-        <p aria-live="polite" className={cn("mt-2 min-h-6 text-sm", message?.good ? "text-success" : "text-muted-foreground")}>
+        <p
+          aria-live="polite"
+          className={cn("mt-2 min-h-6 text-sm", message?.good ? "text-success" : "text-muted-foreground")}
+        >
           {message?.text}
         </p>
       </Prompt>
@@ -384,8 +454,17 @@ const PlayView = ({ step, onDone, songId }: StepProps<PlayStep> & { songId: stri
     <>
       <Prompt done={passed}>
         <p>{step.prompt}</p>
-        <p className="mt-1 min-h-5 text-sm text-muted-foreground" aria-live="polite" data-testid="practice-status" data-beat={waitBeat}>
-          {status === "playing" ? hint : mode === "play" ? "The metronome counts you in for one bar." : "The music waits for each note."}
+        <p
+          className="mt-1 min-h-5 text-sm text-muted-foreground"
+          aria-live="polite"
+          data-testid="practice-status"
+          data-beat={waitBeat}
+        >
+          {status === "playing"
+            ? hint
+            : mode === "play"
+              ? "The metronome counts you in for one bar."
+              : "The music waits for each note."}
         </p>
       </Prompt>
       <PracticeStage
@@ -412,7 +491,9 @@ const PlayView = ({ step, onDone, songId }: StepProps<PlayStep> & { songId: stri
                   </>
                 ) : (
                   <>
-                    <p className="font-display text-xl font-semibold">{status === "paused" ? "Paused" : "Ready when you are"}</p>
+                    <p className="font-display text-xl font-semibold">
+                      {status === "paused" ? "Paused" : "Ready when you are"}
+                    </p>
                     <Button className="mt-4" size="lg" onClick={start}>
                       <Play className="mr-1 h-4 w-4" /> {status === "paused" ? "Resume" : "Start"}
                     </Button>
@@ -435,7 +516,8 @@ const LessonComplete = ({ lesson, nextLesson }: { lesson: Lesson; nextLesson?: L
     </span>
     <h2 className="text-3xl font-semibold">Lesson complete</h2>
     <p className="max-w-md text-muted-foreground">
-      You finished “{lesson.title}”. {nextLesson ? `Next up: ${nextLesson.title}.` : "That's the whole course. Time to play some songs!"}
+      You finished “{lesson.title}”.{" "}
+      {nextLesson ? `Next up: ${nextLesson.title}.` : "That's the whole course. Time to play some songs!"}
     </p>
     <div className="mt-2 flex flex-wrap justify-center gap-3">
       {nextLesson ? (

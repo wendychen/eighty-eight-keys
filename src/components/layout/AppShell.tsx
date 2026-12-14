@@ -6,6 +6,7 @@ import { useSettings } from "@/stores/settings";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { ScrollMemory } from "./ScrollMemory";
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -23,6 +24,7 @@ const NAV = [
 
 export const AppShell = () => (
   <div className="flex min-h-screen flex-col">
+    <ScrollMemory />
     <a
       href="#main"
       className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
@@ -30,7 +32,7 @@ export const AppShell = () => (
       Skip to content
     </a>
     <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 px-4 sm:gap-3">
+      <div data-testid="header-bar" className="shell flex h-14 items-center gap-1 sm:gap-3">
         <NavLink
           to="/"
           className="mr-1 flex items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mr-4"
@@ -56,12 +58,14 @@ export const AppShell = () => (
           <VolumeControl />
         </div>
       </div>
-      <div className="rule-double mx-auto max-w-6xl" />
+      <div className="shell">
+        <div className="rule-double" />
+      </div>
     </header>
     <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
       <Outlet />
     </main>
-    <footer className="mx-auto mt-12 w-full max-w-6xl px-4 pb-8">
+    <footer className="shell mt-12 pb-8">
       <div className="rule-double" />
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         Scores from the{" "}

@@ -70,7 +70,7 @@ const PracticeView = ({ song }: { song: Song }) => {
   const nextSong = SONGS[SONGS.indexOf(song) + 1];
 
   return (
-    <div className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-4 px-4 py-5">
+    <div className="shell flex flex-1 flex-col gap-3 py-4 md:h-[calc(100dvh-3.75rem)] md:min-h-[520px] md:flex-none">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="icon" asChild aria-label="Back to songs">
           <Link to="/songs">
@@ -151,7 +151,7 @@ const PracticeView = ({ song }: { song: Song }) => {
         marks={marks}
         shortcuts={shortcuts}
         canvasRef={canvasRef}
-        className="h-[max(360px,calc(100dvh-15rem))] md:h-[max(400px,calc(100dvh-17rem))]"
+        className="h-[max(360px,calc(100dvh-15rem))] md:h-auto md:min-h-0 md:flex-1"
         overlay={
           status !== "playing" && (
             <Overlay
@@ -403,7 +403,7 @@ const Stat = ({ label, value }: { label: string; value: string | number }) => (
 );
 
 const Legend = ({ twoHands }: { twoHands: boolean }) => (
-  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+  <div data-testid="practice-legend" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
     <LegendItem className="bg-hand-right" label="Right hand" />
     {twoHands && <LegendItem className="bg-hand-left" label="Left hand" />}
     {twoHands && <LegendItem className="bg-hand-auto" label="Played for you" />}

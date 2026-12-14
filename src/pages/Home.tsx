@@ -42,7 +42,7 @@ const Home = () => {
   ].filter(Boolean) as { to: string; kind: string; title: string; note: string }[];
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-10">
+    <div className="shell pt-10">
       <section className="grid gap-10 md:grid-cols-[1fr_auto] md:items-start">
         <div className="max-w-xl">
           <p className="smallcaps text-sm text-muted-foreground">Eighty-Eight Keys · The practice room</p>
@@ -64,7 +64,7 @@ const Home = () => {
           )}
         </div>
 
-        <Link to={`/songs/${frontispiece.id}`} className="group block w-56 justify-self-center focus-visible:outline-none md:w-64">
+        <Link to={`/songs/${frontispiece.id}`} className="group block w-56 justify-self-center focus-visible:outline-none md:mr-[3px] md:w-64 md:justify-self-end">
           <Portrait composer={frontispiece.composer} shape="plate" className="aspect-[4/5] w-full transition-transform duration-500 motion-safe:group-hover:-rotate-1" />
           <span className="mt-3 block text-center">
             <span className="smallcaps block text-xs text-muted-foreground">{showLast ? "Last played" : "Up next"}</span>
