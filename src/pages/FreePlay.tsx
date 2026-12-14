@@ -1,0 +1,196 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PianoKeyboard } from "@/features/keyboard/PianoKeyboard";
+import { useActiveNotes } from "@/input/useActiveNotes";
+import { labelsForOctave, MAX_BASE_OCTAVE, MIN_BASE_OCTAVE } from "@/music/keymap";
+import { detectChord, midiToName, nameToMidi, PIANO_MAX, PIANO_MIN } from "@/music/theory";
+import { useSettings } from "@/stores/settings";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
+
+const RANGES = {
+  full: { label: "88 keys", low: PIANO_MIN, high: PIANO_MAX },
+  four: { label: "4 octaves", low: nameToMidi("C2"), high: nameToMidi("C6") },
+  two: { label: "2 octaves", low: nameToMidi("C3"), high: nameToMidi("C5") },
+} as const;
+type RangeId = keyof typeof RANGES;
+
+const defaultRange = (): RangeId =>
+  window.innerWidth >= 1100 ? "full" : window.innerWidth >= 640 ? "four" : "two";
+
+const FreePlay = () => {
+  const active = useActiveNotes();
+  const [rangeId, setRangeId] = useState<RangeId>(defaultRange);
+  const { low, high } = RANGES[rangeId];
+  const { baseOctave, shiftOctave, showNoteNames, setShowNoteNames, showShortcuts, setShowShortcuts, sustain, setSustain } =
+    useSettings();
+  const shortcuts = useMemo(() => (showShortcuts ? labelsForOctave(baseOctave) : undefined), [showShortcuts, baseOctave]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Keep the keys you can reach from the computer keyboard in view.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth) return;
+    const key = el.querySelector<HTMLElement>(`[data-midi="${(baseOctave + 1) * 12}"]`);
+    if (key) el.scrollTo({ left: key.offsetLeft - el.clientWidth / 2 + 120, behavior: "smooth" });
+  }, [baseOctave, rangeId]);
+
+  const playing = [...active].sort((a, b) => a - b);
+  const chord = detectChord(active);
+
+  return (
+    <div className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-6 px-4 py-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold">Free play</h1>
+          <p className="mt-1 text-muted-foreground">Play anything you like. Hold three or more keys to see the chord name.</p>
+        </div>
+        <ToggleGroup
+          type="single"
+          value={rangeId}
+          onValueChange={(v) => v && setRangeId(v as RangeId)}
+          className="rounded-full border p-1"
+          aria-label="Keyboard size"
+        >
+          {(Object.keys(RANGES) as RangeId[]).map((id) => (
+            <ToggleGroupItem key={id} value={id} className="h-8 rounded-full px-3 text-xs">
+              {RANGES[id].label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+
+      <NowPlaying notes={playing} chord={chord} />
+
+      <div ref={scrollRef} className="overflow-x-auto rounded-2xl bg-piano-body p-3 pt-4 shadow-2xl">
+        <div className="mb-3 h-1 rounded-full bg-gradient-to-r from-primary/0 via-primary/60 to-primary/0" />
+        <PianoKeyboard
+          low={low}
+          high={high}
+          active={active}
+          shortcuts={shortcuts}
+          noteNames={showNoteNames ? (rangeId === "full" ? "c-only" : "all") : "none"}
+          minWhiteKeyWidth={rangeId === "full" ? 22 : 34}
+          className="h-56 sm:h-64"
+        />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-[auto_auto_1fr] md:items-center">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Octave down"
+            disabled={baseOctave <= MIN_BASE_OCTAVE}
+            onClick={() => shiftOctave(-1)}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <div className="min-w-28 text-center text-sm">
+            <div className="font-medium">Keys start at C{baseOctave}</div>
+            <div className="text-xs text-muted-foreground">
+              <Kbd>-</Kbd> / <Kbd>=</Kbd> to shift
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Octave up"
+            disabled={baseOctave >= MAX_BASE_OCTAVE}
+            onClick={() => shiftOctave(1)}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <Button
+          variant={sustain ? "default" : "outline"}
+          onPointerDown={() => setSustain(true)}
+          onPointerUp={() => setSustain(false)}
+          onPointerLeave={() => sustain && setSustain(false)}
+          className="select-none"
+        >
+          Sustain pedal <Kbd className="ml-2">Space</Kbd>
+        </Button>
+
+        <div className="flex flex-wrap items-center gap-5 md:justify-end">
+          <ToggleRow id="names" label="Note names" checked={showNoteNames} onChange={setShowNoteNames} />
+          <ToggleRow id="shortcuts" label="Keyboard letters" checked={showShortcuts} onChange={setShowShortcuts} />
+        </div>
+      </div>
+
+      <ShortcutGuide />
+    </div>
+  );
+};
+
+const NowPlaying = ({ notes, chord }: { notes: number[]; chord?: string }) => {
+  // Keep the last chord on screen briefly after letting go, so there's time to read it.
+  const [shown, setShown] = useState<{ notes: number[]; chord?: string }>({ notes: [] });
+  useEffect(() => {
+    if (notes.length) {
+      setShown({ notes, chord });
+      return;
+    }
+    const t = setTimeout(() => setShown({ notes: [] }), 1200);
+    return () => clearTimeout(t);
+  }, [notes.join(","), chord]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="flex min-h-16 items-center gap-4 rounded-2xl border bg-card px-5 py-3" aria-live="polite">
+      {shown.notes.length === 0 ? (
+        <p className="text-muted-foreground">Press a key to start. Try A S D F G on your keyboard.</p>
+      ) : (
+        <>
+          {shown.chord && <span className="font-display text-3xl font-semibold text-primary">{shown.chord}</span>}
+          <span className={cn("flex flex-wrap gap-1.5", notes.length === 0 && "opacity-50")}>
+            {shown.notes.map((m) => (
+              <span key={m} className="rounded-md bg-secondary px-2 py-0.5 font-mono text-sm">
+                {midiToName(m)}
+              </span>
+            ))}
+          </span>
+        </>
+      )}
+    </div>
+  );
+};
+
+const ToggleRow = ({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <div className="flex items-center gap-2">
+    <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    <Label htmlFor={id} className="text-sm">
+      {label}
+    </Label>
+  </div>
+);
+
+const Kbd = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+  <kbd className={cn("rounded border border-b-2 bg-secondary px-1.5 py-0.5 font-mono text-[11px]", className)}>{children}</kbd>
+);
+
+const ShortcutGuide = () => (
+  <details className="rounded-2xl border bg-card px-5 py-4 text-sm">
+    <summary className="cursor-pointer font-medium">How the computer keyboard maps to the piano</summary>
+    <div className="mt-3 space-y-1 font-mono text-muted-foreground">
+      <p>
+        <span className="inline-block w-28 font-sans">Black keys</span> W E · T Y U · O P
+      </p>
+      <p>
+        <span className="inline-block w-28 font-sans">White keys</span> A S D F G H J K L ; '
+      </p>
+      <p>
+        <span className="inline-block w-28 font-sans">Octave below</span> Z X C V B N M
+      </p>
+    </div>
+    <p className="mt-3 text-muted-foreground">
+      Keys follow their physical position, so this works on any keyboard layout. Plug in a MIDI keyboard and turn
+      on MIDI at the top of the page to play the real thing.
+    </p>
+  </details>
+);
+
+export default FreePlay;

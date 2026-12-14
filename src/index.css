@@ -2,107 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
+/* Design tokens. All colours are HSL triplets consumed by tailwind.config.ts. */
 @layer base {
   :root {
-    --background: 220 15% 8%;
-    --foreground: 0 0% 98%;
+    --background: 230 25% 7%;
+    --foreground: 40 20% 96%;
 
-    --card: 220 15% 12%;
-    --card-foreground: 0 0% 98%;
+    --card: 230 22% 11%;
+    --card-foreground: 40 20% 96%;
+    --popover: 230 22% 11%;
+    --popover-foreground: 40 20% 96%;
 
-    --popover: 220 15% 12%;
-    --popover-foreground: 0 0% 98%;
+    --primary: 38 92% 58%;
+    --primary-foreground: 230 30% 8%;
+    --secondary: 230 18% 18%;
+    --secondary-foreground: 40 20% 96%;
+    --muted: 230 18% 16%;
+    --muted-foreground: 230 10% 66%;
+    --accent: 230 18% 20%;
+    --accent-foreground: 40 20% 96%;
 
-    --primary: 210 100% 50%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 220 15% 18%;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 220 15% 18%;
-    --muted-foreground: 0 0% 65%;
-
-    --accent: 210 100% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 78% 60%;
     --destructive-foreground: 0 0% 100%;
+    --success: 152 60% 48%;
 
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 210 100% 50%;
+    --border: 230 18% 19%;
+    --input: 230 18% 19%;
+    --ring: 38 92% 58%;
+    --radius: 0.75rem;
 
-    --radius: 0.5rem;
-    
-    /* Piano-specific tokens */
-    --piano-white-key: 0 0% 98%;
-    --piano-white-key-pressed: 0 0% 88%;
-    --piano-black-key: 0 0% 12%;
-    --piano-black-key-pressed: 0 0% 20%;
-    --piano-body: 25 40% 25%;
-    --piano-shadow: 220 20% 5%;
-    
-    /* Animations */
-    --transition-smooth: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-key: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Piano */
+    --key-white: 40 30% 97%;
+    --key-white-pressed: 40 12% 84%;
+    --key-black: 230 15% 10%;
+    --key-black-pressed: 230 12% 24%;
+    --piano-body: 230 22% 13%;
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 220 15% 8%;
-    --foreground: 0 0% 98%;
-
-    --card: 220 15% 12%;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 220 15% 12%;
-    --popover-foreground: 0 0% 98%;
-
-    --primary: 210 100% 50%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 220 15% 18%;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 220 15% 18%;
-    --muted-foreground: 0 0% 65%;
-
-    --accent: 210 100% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 210 100% 50%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Hands: used on keys, falling notes and legends */
+    --hand-right: 205 90% 58%;
+    --hand-left: 152 60% 48%;
+    --hand-auto: 265 40% 62%;
   }
 }
 
@@ -111,7 +50,17 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
   }
 }

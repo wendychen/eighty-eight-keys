@@ -1,0 +1,115 @@
+import { NavLink, Outlet } from "react-router-dom";
+import { Cable, Loader2, Music, Piano, Volume2 } from "lucide-react";
+import { usePianoLoadState } from "@/audio/usePianoLoadState";
+import { useMidiStatus } from "@/input/useMidiInput";
+import { useSettings } from "@/stores/settings";
+import { Slider } from "@/components/ui/slider";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+    isActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+  );
+
+export const AppShell = () => (
+  <div className="flex min-h-screen flex-col">
+    <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
+        <NavLink to="/" className="mr-2 flex items-center gap-2 font-semibold">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Piano className="h-4 w-4" />
+          </span>
+          <span className="hidden font-display text-lg sm:inline">Eighty-Eight Keys</span>
+        </NavLink>
+        <nav className="flex items-center gap-1">
+          <NavLink to="/" end className={navClass}>
+            <Music className="h-4 w-4" /> Songs
+          </NavLink>
+          <NavLink to="/play" className={navClass}>
+            <Piano className="h-4 w-4" /> Free play
+          </NavLink>
+        </nav>
+        <div className="ml-auto flex items-center gap-3">
+          <SoundStatus />
+          <MidiButton />
+          <VolumeControl />
+        </div>
+      </div>
+    </header>
+    <main className="flex flex-1 flex-col">
+      <Outlet />
+    </main>
+  </div>
+);
+
+const SoundStatus = () => {
+  const state = usePianoLoadState();
+  if (state === "loading")
+    return (
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        <span className="hidden sm:inline">Loading piano…</span>
+      </span>
+    );
+  if (state === "failed")
+    return <span className="text-xs text-muted-foreground">Using basic sound</span>;
+  return null;
+};
+
+const MIDI_LABEL = {
+  unsupported: "This browser doesn't support MIDI keyboards (try Chrome or Edge)",
+  off: "Connect a MIDI keyboard",
+  connecting: "Connecting…",
+  connected: "MIDI keyboard connected",
+  "no-devices": "MIDI on, but no keyboard found. Plug one in",
+  denied: "MIDI access was blocked. Allow it in your browser's site settings",
+} as const;
+
+const MidiButton = () => {
+  const { status, devices } = useMidiStatus();
+  const enabled = useSettings((s) => s.midiEnabled);
+  const setEnabled = useSettings((s) => s.setMidiEnabled);
+  const label = status === "connected" ? `${MIDI_LABEL.connected}: ${devices.join(", ")}` : MIDI_LABEL[status];
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          disabled={status === "unsupported"}
+          onClick={() => setEnabled(!enabled)}
+          aria-pressed={enabled}
+          aria-label={label}
+          className={cn(
+            "flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors disabled:opacity-40",
+            status === "connected" ? "border-success/50 text-success" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <Cable className="h-3.5 w-3.5" />
+          <span className="hidden md:inline">MIDI</span>
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+};
+
+const VolumeControl = () => {
+  const volume = useSettings((s) => s.volume);
+  const setVolume = useSettings((s) => s.setVolume);
+  return (
+    <div className="hidden items-center gap-2 sm:flex">
+      <Volume2 className="h-4 w-4 text-muted-foreground" />
+      <Slider
+        aria-label="Volume"
+        className="w-24"
+        min={0}
+        max={1}
+        step={0.05}
+        value={[volume]}
+        onValueChange={([v]) => setVolume(v)}
+      />
+    </div>
+  );
+};
