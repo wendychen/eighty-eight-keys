@@ -14,6 +14,19 @@ describe("song notation", () => {
     ]);
   });
 
+  it("supports held notes and triplets", () => {
+    const notes = parseHand("C3/0.25~2 E3/0.25 G3/0.5t A3 B3", "L", 4);
+    expect(notes.map((n) => [n.start, n.duration])).toEqual([
+      [0, 2],
+      [0.25, 0.25],
+      [0.5, 1 / 3],
+      [0.5 + 1 / 3, 1 / 3],
+      [0.5 + 2 / 3, 1 / 3],
+    ]);
+    // Twelve triplet eighths fill a 4/4 bar exactly.
+    expect(() => parseHand(`${"C4/0.5t ".repeat(12)}|`, "R", 4)).not.toThrow();
+  });
+
   it("checks bar lengths", () => {
     expect(() => parseHand("C4/1 D4 E4 | F4", "R", 4)).not.toThrow(); // short pickup bar
     expect(() => parseHand("C4/4 | D4/1 E4 F4 |", "R", 4)).toThrow(/bar 2 has 3 beats/);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Hand } from "lucide-react";
+import { Hand } from "lucide-react";
 import { DIFFICULTY_LABEL, SONGS } from "@/features/songs/catalog";
 import type { Difficulty, Song } from "@/music/song";
 import { useProgress, type SongProgress } from "@/stores/progress";
@@ -15,53 +15,32 @@ const DIFFICULTY_CLASS: Record<Difficulty, string> = {
   beginner: "bg-hand-left/20 text-foreground/80",
   easy: "bg-hand-right/20 text-foreground/80",
   intermediate: "bg-primary/20 text-foreground/80",
+  hard: "bg-destructive/20 text-foreground/80",
 };
 
 const Songs = () => {
   const [filter, setFilter] = useState<Filter>("all");
   const progress = useProgress((s) => s.songs);
   const songs = filter === "all" ? SONGS : SONGS.filter((s) => s.difficulty === filter);
-  const next = SONGS.find((s) => (progress[s.id]?.bestStars ?? 0) < 3) ?? SONGS[0];
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
-      <section className="mb-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
-        <div>
-          <p className="mb-3 font-display text-lg italic text-primary">A quiet place to learn the piano</p>
-          <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">
-            Pick a song.
-            <br />
-            Play it in seconds.
-          </h1>
-          <p className="mt-4 max-w-xl text-muted-foreground">
-            Notes fall toward the keys and the song waits for you, so you can learn at your own pace. Play with
-            your computer keyboard, by touch, or with a real MIDI keyboard.
-          </p>
-        </div>
-        <Link
-          to={`/songs/${next.id}`}
-          className="group rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lifted"
-        >
-          <p className="font-display text-sm italic text-muted-foreground">
-            {progress[next.id] ? "Pick up where you left off" : "Your first song"}
-          </p>
-          <p className="mt-1 text-xl font-semibold">{next.title}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{next.description}</p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-            Play now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </span>
-        </Link>
-      </section>
+      <p className="font-display text-lg italic text-primary">Pick something you love</p>
+      <h1 className="mt-1 text-4xl font-semibold">Songs</h1>
+      <p className="mb-8 mt-3 max-w-xl text-muted-foreground">
+        {SONGS.length} pieces, from your first three notes to études that will test both hands. Every song can wait for
+        you, slow down, or play one hand for you.
+      </p>
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold">Song library</h2>
+        <h2 className="text-xl font-semibold">{songs.length} songs</h2>
         <ToggleGroup
           type="single"
           value={filter}
           onValueChange={(v) => v && setFilter(v as Filter)}
           className="rounded-full border p-1"
         >
-          {(["all", "beginner", "easy", "intermediate"] as const).map((f) => (
+          {(["all", "beginner", "easy", "intermediate", "hard"] as const).map((f) => (
             <ToggleGroupItem key={f} value={f} className="h-8 rounded-full px-3 text-xs">
               {f === "all" ? "All" : DIFFICULTY_LABEL[f]}
             </ToggleGroupItem>

@@ -1,7 +1,7 @@
 import { nameToMidi, PIANO_MAX, PIANO_MIN } from "./theory";
 
 export type Hand = "R" | "L";
-export type Difficulty = "beginner" | "easy" | "intermediate";
+export type Difficulty = "beginner" | "easy" | "intermediate" | "hard";
 
 export interface SongNote {
   midi: number;
@@ -42,6 +42,9 @@ export interface Song extends Omit<SongSource, "right" | "left"> {
  *
  *   C4          one note; lasts as long as the previous token (1 beat at first)
  *   C4/2        lasts 2 beats   (C4/0.5 = eighth, C4/1.5 = dotted quarter)
+ *   C4/0.5t     triplet: the duration times 2/3 (three triplet eighths = 1 beat)
+ *   C4/0.25~2   next note comes after 0.25 beats, but this one rings for 2
+ *               (for held bass notes under arpeggios; the hold is not sticky)
  *   C4:3        played with finger 3 (1 = thumb … 5 = little finger)
  *   C3+E3+G3/4  chord; fingers per note: C3:5+E3:3+G3:1/4
  *   r  r/2      rest
@@ -70,9 +73,11 @@ const parseHandWithLength = (source: string, hand: Hand, beatsPerBar?: number) =
     }
 
     const [body, durText] = token.split("/");
+    let hold: number | undefined;
     if (durText !== undefined) {
-      duration = Number(durText);
-      if (!(duration > 0)) throw new Error(`Invalid duration in "${token}"`);
+      const [stepText, holdText] = durText.split("~");
+      duration = parseBeats(stepText, token);
+      if (holdText !== undefined) hold = parseBeats(holdText, token);
     }
 
     if (body.toLowerCase() !== "r") {
@@ -82,7 +87,7 @@ const parseHandWithLength = (source: string, hand: Hand, beatsPerBar?: number) =
         if (midi < PIANO_MIN || midi > PIANO_MAX) throw new Error(`Note out of piano range: "${name}"`);
         const finger = fingerText === undefined ? undefined : Number(fingerText);
         if (finger !== undefined && !(finger >= 1 && finger <= 5)) throw new Error(`Invalid finger in "${token}"`);
-        notes.push({ midi, start: time, duration, hand, ...(finger !== undefined && { finger }) });
+        notes.push({ midi, start: time, duration: hold ?? duration, hand, ...(finger !== undefined && { finger }) });
       }
     }
     time += duration;
@@ -90,10 +95,24 @@ const parseHandWithLength = (source: string, hand: Hand, beatsPerBar?: number) =
   return { notes, length: time };
 };
 
+/** "1", "0.5", "0.5t" (triplet = two thirds of the value). */
+const parseBeats = (text: string, token: string) => {
+  const triplet = text.endsWith("t");
+  const value = Number(triplet ? text.slice(0, -1) : text) * (triplet ? 2 / 3 : 1);
+  if (!(value > 0)) throw new Error(`Invalid duration in "${token}"`);
+  return value;
+};
+
 export const buildSong = (src: SongSource): Song => {
   const { right, left, ...meta } = src;
-  const r = parseHandWithLength(right, "R", src.beatsPerBar);
-  const l = left ? parseHandWithLength(left, "L", src.beatsPerBar) : undefined;
+  let r: ReturnType<typeof parseHandWithLength>;
+  let l: ReturnType<typeof parseHandWithLength> | undefined;
+  try {
+    r = parseHandWithLength(right, "R", src.beatsPerBar);
+    l = left ? parseHandWithLength(left, "L", src.beatsPerBar) : undefined;
+  } catch (e) {
+    throw new Error(`Song "${src.id}": ${(e as Error).message}`);
+  }
   if (l && Math.abs(l.length - r.length) > 1e-6) {
     throw new Error(`Song "${src.id}": right hand lasts ${r.length} beats but left hand lasts ${l.length}`);
   }
