@@ -26,7 +26,7 @@ const ProgressPage = () => {
         <h2 className="mb-4 text-xl font-semibold">Songs</h2>
         {played.length === 0 ? (
           <p className="text-muted-foreground">
-            No songs finished yet. <Link className="text-primary underline-offset-4 hover:underline" to="/songs">Pick one to start</Link>.
+            No songs finished yet. <Link className="text-primary underline underline-offset-4" to="/songs">Pick one to start</Link>.
           </p>
         ) : (
           <div className="overflow-x-auto">

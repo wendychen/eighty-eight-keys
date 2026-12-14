@@ -117,6 +117,11 @@ export const usePractice = (
   useEffect(() => sessionRef.current?.setTempo(tempo), [tempo]);
 
   // Place the laptop-keyboard sections where this song's hands play.
+  // Remember the learner's own placement (before fitting, so this effect must come first) and restore it on leave.
+  useEffect(() => {
+    const { leftOctave, rightOctave } = useSettings.getState();
+    return () => useSettings.getState().setTwoHandOctaves({ leftOctave, rightOctave });
+  }, []);
   const setTwoHandOctaves = useSettings((st) => st.setTwoHandOctaves);
   useEffect(() => setTwoHandOctaves(fitTwoHand(song.notes, hands)), [song, hands, setTwoHandOctaves]);
   const mapping = useKeyMapping();

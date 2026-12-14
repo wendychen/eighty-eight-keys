@@ -50,7 +50,7 @@ const Home = () => {
         </div>
         <Link
           to={continueCard.to}
-          className="group rounded-2xl border border-primary/30 bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lifted"
+          className="group rounded-2xl border border-primary/30 bg-card p-6 shadow-soft transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <p className="font-display text-sm italic text-muted-foreground">{continueCard.eyebrow}</p>
           <p className="mt-1 text-2xl font-semibold">{continueCard.title}</p>
@@ -81,7 +81,7 @@ const Home = () => {
             <li key={s.id}>
               <Link
                 to={`/songs/${s.id}`}
-                className="block h-full rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lifted"
+                className="block h-full rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <p className="text-xs text-muted-foreground">{DIFFICULTY_LABEL[s.difficulty]}</p>
                 <p className="mt-1 font-display text-lg font-semibold">{s.title}</p>
@@ -98,7 +98,7 @@ const Home = () => {
 const PathCard = ({ to, icon: Icon, title, text }: { to: string; icon: typeof Music; title: string; text: string }) => (
   <Link
     to={to}
-    className="group rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lifted"
+    className="group rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
       <Icon className="h-5 w-5" />

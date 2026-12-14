@@ -75,8 +75,8 @@ export const PianoKeyboard = ({
 
   return (
     <div
-      role="group"
-      aria-label="Piano keyboard"
+      role="img"
+      aria-label="Piano keyboard. Play it with your computer keyboard, a MIDI keyboard, or by touch."
       className={cn("relative select-none touch-none", className)}
       style={{ minWidth: whiteCount * minWhiteKeyWidth }}
       onPointerDown={onPointerDown}
@@ -119,8 +119,8 @@ const Key = memo(({ rect, pressed, mark, shortcut, showName }: KeyProps) => {
   return (
     <div
       data-midi={rect.midi}
-      aria-label={name}
-      aria-pressed={pressed}
+      data-note={name}
+      data-pressed={pressed || undefined}
       className={cn(
         "absolute top-0 flex flex-col items-center justify-end overflow-hidden transition-[transform,background-color] duration-75",
         rect.isBlack
@@ -148,13 +148,15 @@ const Key = memo(({ rect, pressed, mark, shortcut, showName }: KeyProps) => {
         <span
           className={cn(
             "relative text-[10px] font-semibold uppercase",
-            rect.isBlack ? "text-white/50" : "text-black/40",
+            rect.isBlack ? "text-white/75" : mark ? "text-black/90" : "text-black/60",
           )}
         >
           {shortcut}
         </span>
       )}
-      {showName && !rect.isBlack && <span className="relative text-[9px] font-medium text-black/50">{name}</span>}
+      {showName && !rect.isBlack && (
+        <span className={cn("relative text-[9px] font-medium", mark ? "text-black/90" : "text-black/65")}>{name}</span>
+      )}
     </div>
   );
 });

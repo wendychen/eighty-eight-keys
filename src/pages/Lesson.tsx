@@ -103,7 +103,7 @@ const LessonPlayer = ({ lesson }: { lesson: Lesson }) => {
           <StepView key={index} step={step} lessonId={lesson.id} index={index} onDone={markDone} />
           <div className="flex items-center justify-end gap-3">
             {!stepDone && step.kind !== "read" && (
-              <button type="button" onClick={next} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+              <button type="button" onClick={next} className="rounded text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 Skip this step
               </button>
             )}
@@ -143,7 +143,11 @@ const LessonKeyboard = ({ range = DEFAULT_RANGE, marks }: { range?: [string, str
   const shortcuts = useMemo(() => (showShortcuts ? shortcutLabels(mapping) : undefined), [showShortcuts, mapping]);
   const [low, high] = snapRangeToWhiteKeys(nameToMidi(range[0]), nameToMidi(range[1]));
   return (
-    <div className="overflow-x-auto rounded-2xl bg-piano-body p-3 shadow-lifted">
+    <div
+      tabIndex={0}
+      aria-label="Piano (scrolls sideways on small screens)"
+      className="overflow-x-auto rounded-2xl bg-piano-body p-3 shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <PianoKeyboard
         low={low}
         high={high}

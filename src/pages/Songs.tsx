@@ -62,7 +62,7 @@ const Songs = () => {
 const SongCard = ({ song, progress }: { song: Song; progress?: SongProgress }) => (
   <Link
     to={`/songs/${song.id}`}
-    className="flex h-full flex-col rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    className="flex h-full flex-col rounded-2xl border bg-card p-5 shadow-soft transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
     <div className="mb-3 flex items-center justify-between">
       <Badge variant="secondary" className={cn("border-0", DIFFICULTY_CLASS[song.difficulty])}>

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+    "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     isActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
   );
 
@@ -23,9 +23,15 @@ const NAV = [
 
 export const AppShell = () => (
   <div className="flex min-h-screen flex-col">
+    <a
+      href="#main"
+      className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
+    >
+      Skip to content
+    </a>
     <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
-        <NavLink to="/" className="mr-2 flex items-center gap-2 font-semibold">
+        <NavLink to="/" className="mr-2 flex items-center gap-2 rounded-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Eighty-Eight Keys home">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Piano className="h-4 w-4" />
           </span>
@@ -47,7 +53,7 @@ export const AppShell = () => (
         </div>
       </div>
     </header>
-    <main className="flex flex-1 flex-col">
+    <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
       <Outlet />
     </main>
   </div>
@@ -82,7 +88,7 @@ const ThemeButton = () => {
           type="button"
           onClick={() => setTheme(THEME_NEXT[theme])}
           aria-label={`${THEME_LABEL[theme]} (click to change)`}
-          className="flex h-8 w-8 items-center justify-center rounded-full border text-muted-foreground transition-colors hover:text-foreground"
+          className="flex h-8 w-8 items-center justify-center rounded-full border text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Icon className="h-4 w-4" />
         </button>
@@ -116,7 +122,7 @@ const MidiButton = () => {
           aria-pressed={enabled}
           aria-label={label}
           className={cn(
-            "flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors disabled:opacity-40",
+            "flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40",
             status === "connected" ? "border-success/50 text-success" : "text-muted-foreground hover:text-foreground",
           )}
         >

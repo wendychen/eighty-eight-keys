@@ -5,7 +5,7 @@ Learn piano in the browser by playing real songs. Take short lessons or pick a s
 ## Features
 
 - **Lessons**: a 10-lesson course in three units, from finding middle C to chords, the left hand, hands together and playing in time. Each lesson mixes short explanations, "find the key" and "hold the chord" exercises, and short pieces.
-- **Song library**: 18 pieces from first-day beginner to hard, with fingering: Bach, Beethoven, Brahms, Grieg, Pachelbel, Satie, Hanon, traditional songs and original études.
+- **Song library**: 18 pieces from first-day beginner to hard. The classics (Bach, Beethoven, Brahms, Grieg, Pachelbel, Satie, Hanon) are complete, converted note-for-note from public Mutopia Project editions; beginner songs and études have fingering.
 - **Practice modes**
   - *Wait for me*: the song pauses until you play the right note.
   - *Play along*: the song keeps time and scores your accuracy and timing.
@@ -14,20 +14,32 @@ Learn piano in the browser by playing real songs. Take short lessons or pick a s
 - **Results and progress**: accuracy, wrong keys, timing and a 1–3 star rating per song; a practice streak, a 16-week practice calendar and "continue where you left off". Everything is saved in the browser.
 - **Free play**: full 88-key piano with chord names, sustain pedal and octave shifting.
 - **Real piano sound**: Salamander Grand Piano samples, with a synth fallback if they fail to load.
+- **Works offline and installs as an app**: after one visit the app, its songs and the piano sound are cached.
+- **Accessible**: keyboard navigable with visible focus, skip link, reduced-motion support, and no axe-core violations in either theme.
 - **Light and dark themes**: a fresh "meadow" green theme, light by default, with a dark mode and a "match system" option.
 - **MIDI keyboards**: Web MIDI support (Chrome, Edge, Opera), including velocity and the sustain pedal.
 
 ## Computer keyboard
 
-```
- W E   T Y U   O P        black keys
-A S D F G H J K L ; '     white keys from C (C4 by default)
-Z X C V B N M             white keys, one octave lower
+Two layouts, switchable in Free play:
 
--  =     shift octave      Space   sustain pedal      Enter   start / pause a song
+```
+Two-hand layout (default): each hand has its own section and octave
+  2 3   5 6 7   9 0   =          right hand, black keys
+ Q W E R T Y U I O P [ ]         right hand, white keys (from C)
+  S D   G H J   L ;              left hand, black keys
+ Z X C V B N M , . /             left hand, white keys (from C)
+ ← →  shift the left hand       ↓ ↑  shift the right hand
+
+One-row layout:
+  W E   T Y U   O P              black keys
+ A S D F G H J K L ; '           white keys from C;  Z X C V B N M = octave below
+ -  =  shift octave
+
+Space  sustain pedal            Enter  start / pause a song
 ```
 
-Keys are matched by physical position, so the layout works on QWERTY, AZERTY, Dvorak and others.
+When you open a song, the two sections move to where each hand's notes are. Notes that still fall outside the laptop's reach accept the same note name in any octave, and the hint says so (e.g. "Play B3 (any B)"). Keys are matched by physical position, so this works on QWERTY, AZERTY, Dvorak and other layouts.
 
 ## Development
 
@@ -58,6 +70,10 @@ src/
   pages/            Home, Lessons, Lesson, Songs, Practice, FreePlay, Progress
 ```
 
+### Importing complete pieces
+
+See `scripts/import-mutopia/README.md`. Sources and licences are in `CREDITS.md`.
+
 ### Adding a song
 
 Songs live in `src/features/songs/library/` and use a compact notation, one line per hand:
@@ -82,7 +98,7 @@ Bar lengths and matching hand lengths are checked when the song loads. The test 
 
 ## Credits
 
-Piano samples: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See `public/samples/piano/CREDITS.txt`.
+See [CREDITS.md](CREDITS.md): Salamander Grand Piano samples (CC BY 3.0) and the Mutopia Project editions used for the complete pieces.
 
 ## Running with Docker
 

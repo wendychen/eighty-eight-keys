@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pause, Play, RotateCcw, Timer } from "lucide-react";
+import { ArrowLeft, ChevronDown, Pause, Play, RotateCcw, SlidersHorizontal, Timer } from "lucide-react";
 import { PracticeStage } from "@/features/practice/PracticeStage";
 import { practiceRange } from "@/features/practice/range";
 import type { PracticeMode, SessionResults } from "@/features/practice/session";
@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
 import NotFound from "./NotFound";
 
 type Status = PracticeStatus;
@@ -80,7 +81,7 @@ const PracticeView = ({ song }: { song: Song }) => {
           <p className="text-sm text-muted-foreground">
             {song.composer} · {DIFFICULTY_LABEL[song.difficulty]} · {song.bars} bars
             {song.source && (
-              <>
+              <span className="hidden sm:inline">
                 {" · "}
                 <a
                   href={song.source.url}
@@ -91,7 +92,7 @@ const PracticeView = ({ song }: { song: Song }) => {
                 >
                   Score: {song.source.name} ({song.source.license})
                 </a>
-              </>
+              </span>
             )}
           </p>
         </div>
@@ -145,7 +146,7 @@ const PracticeView = ({ song }: { song: Song }) => {
         marks={marks}
         shortcuts={shortcuts}
         canvasRef={canvasRef}
-        className="h-[max(400px,calc(100dvh-17rem))]"
+        className="h-[max(360px,calc(100dvh-15rem))] md:h-[max(400px,calc(100dvh-17rem))]"
         overlay={
           status !== "playing" && (
             <Overlay
@@ -180,8 +181,42 @@ interface ControlsProps {
   phrases: number;
 }
 
-const Controls = (p: ControlsProps) => (
-  <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border bg-card px-4 py-3 shadow-soft">
+const MODE_LABEL: Record<PracticeMode, string> = { wait: "Wait for me", play: "Play along", listen: "Listen" };
+
+/** On phones the options fold away behind a summary button so the keys fit on screen. */
+const Controls = (p: ControlsProps) => {
+  const [open, setOpen] = useState(false);
+  const summary = [
+    MODE_LABEL[p.mode],
+    p.song.hands.length === 2 ? { R: "right hand", L: "left hand", both: "both hands" }[p.hands] : null,
+    `${Math.round(p.tempo * 100)}% speed`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <div className="rounded-2xl border bg-card shadow-soft">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="practice-options"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+      >
+        <span className="flex items-center gap-2 font-medium">
+          <SlidersHorizontal className="h-4 w-4 text-primary" /> Practice options
+        </span>
+        <span className="truncate text-muted-foreground">{summary}</span>
+        <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
+      </button>
+      <div id="practice-options" className={cn("border-t px-4 py-3 md:block md:border-t-0", open ? "block" : "hidden")}>
+        <ControlsBody {...p} />
+      </div>
+    </div>
+  );
+};
+
+const ControlsBody = (p: ControlsProps) => (
+  <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
     <Segmented
       label="Mode"
       value={p.mode}

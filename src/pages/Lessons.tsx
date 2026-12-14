@@ -33,7 +33,7 @@ const Lessons = () => {
                   <Link
                     to={`/lessons/${lesson.id}`}
                     className={cn(
-                      "group flex items-center gap-4 rounded-2xl border bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lifted",
+                      "group flex items-center gap-4 rounded-2xl border bg-card p-4 shadow-soft transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isNext && "border-primary/50 ring-1 ring-primary/30",
                     )}
                   >

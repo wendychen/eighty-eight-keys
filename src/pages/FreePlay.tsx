@@ -66,7 +66,12 @@ const FreePlay = () => {
 
       <NowPlaying notes={playing} chord={chord} />
 
-      <div ref={scrollRef} className="overflow-x-auto rounded-2xl bg-piano-body p-3 pt-4 shadow-lifted">
+      <div
+        ref={scrollRef}
+        tabIndex={0}
+        aria-label="Piano (scrolls sideways)"
+        className="overflow-x-auto rounded-2xl bg-piano-body p-3 pt-4 shadow-lifted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <div className="mb-3 h-1 rounded-full bg-gradient-to-r from-primary/0 via-primary/60 to-primary/0" />
         <PianoKeyboard
           low={low}
